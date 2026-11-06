@@ -1,0 +1,436 @@
+#!/usr/bin/env python3
+"""Pixel candidate tests: actual C protocol/decoder/housekeeping, mocked QMK.
+
+No USB access. Structural work bounds are tested, not hardware wall-clock time.
+"""
+import ctypes
+import struct
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'host'))
+sys.path.insert(0, str(ROOT / 'tools'))
+import apply_pixel_theme as host
+from pixel_art import render, FRAMES, FRAME_MS, WIDTH, HEIGHT
+from pixel_themes import (SCENES, STATIC_SCENES, THEMES, STOCK_THEMES, ROLES, PROTOCOL_VERSION,
+                          load_colors, theme_palette, led_color, scene_id, rgb, rgb565)
+
+
+class Harness:
+    def __init__(self):
+        self.temp = tempfile.TemporaryDirectory(prefix='elora-pixels-')
+        directory = Path(self.temp.name)
+        for name in ('transactions.h', 'split_util.h', 'rgb_matrix.h', 'qp_surface_internal.h',
+                     'hlc_tft_display/hlc_tft_display.h',
+                     'hlc_tft_display/graphics/fonts/Retron2000-27.qff.h',
+                     'hlc_tft_display/graphics/fonts/Retron2000-underline-27.qff.h'):
+            p = directory / name
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text('')
+        exports = r'''
+void receive(uint8_t *data, uint8_t len) { raw_hid_receive_kb(data, len); }
+void sync_receive(const uint8_t *data, uint8_t len) { scene_slave_handler(len, data, 0, NULL); }
+void read_scene(uint8_t *out) { memcpy(out, &scene, sizeof(scene)); }
+unsigned active_asset(void) { return scene.asset; }
+unsigned animated(void) { return scene.animated; }
+void caps(bool value) { test_caps = value; }
+void master(bool value) { test_master = value; }
+void fail_send(bool value) { test_fail = value; }
+void brightness(uint8_t value) { test_brightness = value; }
+void led(uint8_t first, uint8_t last) { rgb_matrix_indicators_advanced_user(first, last); }
+void read_rgb(uint8_t *out) { memcpy(out, test_rgb, sizeof(test_rgb)); }
+void tick(uint32_t now) {
+    test_now = now;
+    test_pixels = test_transfers = test_rects = test_bad = 0;
+    display_module_housekeeping_task_user(false);
+}
+unsigned pixels(void) { return test_pixels; }
+unsigned transfers(void) { return test_transfers; }
+unsigned rects(void) { return test_rects; }
+unsigned bad(void) { return test_bad; }
+void panel(uint16_t *out) { memcpy(out, test_panel, sizeof(test_panel)); }
+bool decode(uint8_t asset, uint8_t frame, uint8_t row, const uint16_t *pal, uint16_t *out) {
+    const pixel_asset_t *a = &pixel_assets[asset];
+    return pixel_decode_row(a, a->frames[frame % a->frame_count][row], pal, out);
+}
+bool malformed(void) {
+    const uint32_t offsets[] = {0, 1};
+    const uint8_t runs[] = {0xF0}; // 16 pixels, not the required 68
+    pixel_asset_t a = {offsets, runs, NULL, 1, 1, 1};
+    uint16_t pal[16] = {0}, out[PIXEL_OUTPUT_WIDTH];
+    return pixel_decode_row(&a, 0, pal, out) || pixel_decode_row(&a, 1, pal, out);
+}
+'''
+        p = directory / 'pixels.c'
+        p.write_text('#define QMK_KEYBOARD_H "display_stub.h"\n' +
+                     f'#include "{ROOT / "firmware/pixel_keymap/pixel_display.c"}"\n' + exports)
+        subprocess.run(['cc', '-shared', '-fPIC', '-O2', '-std=c11', '-Wall', '-Wextra', '-Werror',
+                        '-fsanitize=undefined', '-fno-sanitize-recover=all', '-DHLC_TFT_DISPLAY=1',
+                        '-I', str(directory), '-I', str(ROOT / 'tests'),
+                        '-I', str(ROOT / 'firmware/pixel_keymap'), str(p),
+                        str(ROOT / 'firmware/pixel_keymap/pixel_assets.c'), '-o', str(directory / 'pixels.so')], check=True)
+        self.lib = ctypes.CDLL(str(directory / 'pixels.so'))
+        self.lib.receive.argtypes = [ctypes.POINTER(ctypes.c_uint8), ctypes.c_uint8]
+        self.lib.sync_receive.argtypes = [ctypes.POINTER(ctypes.c_uint8), ctypes.c_uint8]
+        self.lib.tick.argtypes = [ctypes.c_uint32]
+        for name in ('caps', 'master', 'fail_send'):
+            getattr(self.lib, name).argtypes = [ctypes.c_bool]
+        self.lib.decode.argtypes = [ctypes.c_uint8, ctypes.c_uint8, ctypes.c_uint8,
+                                   ctypes.POINTER(ctypes.c_uint16), ctypes.POINTER(ctypes.c_uint16)]
+        self.lib.decode.restype = self.lib.malformed.restype = ctypes.c_bool
+        self.sequence = 0
+
+    def receive(self, data, length=32):
+        buf = (ctypes.c_uint8 * 32).from_buffer_copy(data.ljust(32, b'\0'))
+        self.lib.receive(buf, length)
+        return bytes(buf)
+
+    def choose(self, theme, animated=True):
+        self.sequence = (self.sequence + 1) & 255
+        for data, ack in zip(host.packets(theme, animated, self.sequence), (0x81, 0x82)):
+            response = self.receive(data)
+            assert response[2] == ack
+
+    def image(self):
+        out = (ctypes.c_uint16 * (135 * 240))()
+        self.lib.panel(out)
+        return bytes(out)
+
+
+def native_palette(theme):
+    wire = b''.join(struct.pack('>H', rgb565(c)) for c in theme_palette(theme))
+    return (ctypes.c_uint16 * 16).from_buffer_copy(wire)
+
+
+def expected_row(indices, pal):
+    return b''.join(bytes(pal)[index * 2:index * 2 + 2] * 2 for index in indices)[:270]
+
+
+class PixelTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.h = Harness()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.h.temp.cleanup()
+
+    def tick(self, now):
+        self.h.lib.tick(now)
+        self.assertEqual(self.h.lib.bad(), 0)
+        self.assertLessEqual(self.h.lib.transfers(), 1)
+        self.assertLessEqual(self.h.lib.pixels(), 135)
+
+    def test_all_current_stock_themes_and_exact_color_tokens(self):
+        installed = {p.parent.name for p in STOCK_THEMES.glob('*/colors.toml')}
+        self.assertTrue(installed <= THEMES.keys(), installed - THEMES.keys())
+        self.assertEqual(len(SCENES), 14)
+        self.assertEqual(len(ROLES), 16)
+        for theme in THEMES:
+            colors = load_colors(theme)
+            pal = theme_palette(theme, colors)
+            for role, key in ((0, 'background'), (4, 'foreground'), (7, 'accent'),
+                              (9, 'cyan'), (10, 'green'), (12, 'yellow'), (13, 'magenta')):
+                expected = rgb(colors[key])
+                if theme == 'vantablack' and role in (0, 4):
+                    expected = (0, 0, 0) if role == 0 else (255, 255, 255)
+                self.assertEqual(pal[role], expected, (theme, key))
+            a, b = host.packets(theme, True, 99)
+            self.assertEqual(a[6:9], bytes(led_color(theme, colors)))
+            self.assertEqual(len(a), 25)
+            self.assertEqual(len(b), 21)
+            self.assertEqual(a[9:] + b[5:], bytes(native_palette(theme)))
+        for bad in ('../ristretto', 'not-a-stock-theme', ''):
+            with self.assertRaises(ValueError):
+                load_colors(bad)
+
+    def test_every_frame_row_matches_indexed_artwork(self):
+        out = (ctypes.c_uint16 * 135)()
+        for asset, name in enumerate(SCENES):
+            theme = next(t for t, scene in THEMES.items() if scene == name)
+            pal = native_palette(theme)
+            frames = set()
+            for f in range(FRAMES):
+                data = render(name, f).tobytes()
+                frames.add(data)
+                for y in range(HEIGHT):
+                    self.assertTrue(self.h.lib.decode(asset, f, y, pal, out))
+                    self.assertEqual(bytes(out), expected_row(data[y * WIDTH:(y + 1) * WIDTH], pal))
+            if name in STATIC_SCENES:
+                self.assertEqual(len(frames), 1, name)
+            else:
+                self.assertGreater(len(frames), 1, name)
+            self.assertEqual(render(name, 0).tobytes(), render(name, FRAMES).tobytes())
+        self.assertFalse(self.h.lib.malformed())
+
+    def test_initial_frame_for_every_theme_and_static_preview(self):
+        for theme, name in THEMES.items():
+            self.h.choose(theme, animated=False)
+            for _ in range(260):
+                self.tick(1000)
+            data = render(name, 0).tobytes()
+            pal = native_palette(theme)
+            expected = b''.join(expected_row(data[y * WIDTH:(y + 1) * WIDTH], pal) * 2 for y in range(HEIGHT))
+            self.assertEqual(self.h.image()[4 * 270:176 * 270], expected, theme)
+            self.tick(100000)
+            self.assertEqual(self.h.lib.transfers(), 0, 'paused preview advanced')
+
+    def test_runtime_bounds_all_scenes_roles_caps_wrap_recovery_and_send_retry(self):
+        for master in (False, True):
+            self.h.lib.master(master)
+            for name in SCENES:
+                theme = next(t for t, scene in THEMES.items() if scene == name)
+                self.h.choose(theme)
+                self.h.lib.fail_send(True)
+                self.tick(500)
+                self.h.lib.fail_send(False)
+                for cycle in range(172 * 62):
+                    if cycle in (500, 600):
+                        self.h.lib.caps(cycle == 500)
+                    self.tick(0xFFFFFF00 + cycle)
+                    if cycle > 1000:
+                        self.assertEqual(self.h.lib.rects(), 0, name)
+                self.h.choose(theme, animated=False)
+                for cycle in range(300):
+                    self.tick(1000000 + cycle * 10000)
+
+    def test_protocol_atomic_commit_capabilities_and_invalid_packets(self):
+        cap = self.h.receive(bytes([2, 0xE2]))
+        self.assertEqual(cap[2:7], b'PX12' + bytes([PROTOCOL_VERSION]))
+        self.assertEqual(cap[8], len(SCENES))
+        self.assertLessEqual(cap[12], 48)
+        self.h.choose('ristretto', False)
+        previous = self.h.lib.active_asset()
+        first, second = host.packets('tokyo-night', True, 77)
+        self.h.receive(second)  # No matching stage A: do not activate.
+        self.assertEqual(self.h.lib.active_asset(), previous)
+        self.h.receive(first)
+        self.assertEqual(self.h.lib.active_asset(), previous)
+        wrong = bytearray(second)
+        wrong[4] = 78
+        self.h.receive(bytes(wrong))
+        self.assertEqual(self.h.lib.active_asset(), previous)
+        self.h.receive(second)
+        self.assertEqual(self.h.lib.active_asset(), SCENES.index('city'))
+        self.assertEqual(self.h.lib.animated(), 1)
+        self.h.receive(bytes([3, 0xE1, 7]) + b'\xff' * 21)
+        self.assertEqual(self.h.lib.active_asset(), SCENES.index('city'))
+        invalid = bytearray(first)
+        invalid[3] = 255
+        self.h.receive(bytes(invalid))
+        self.h.receive(first, length=5)
+        self.assertEqual(self.h.lib.active_asset(), SCENES.index('city'))
+
+    def test_rgb_matches_led_target_with_only_uniform_user_brightness(self):
+        for theme in THEMES:
+            self.h.choose(theme, False)
+            accent = led_color(theme)
+            for level in (0, 64, 255):
+                self.h.lib.brightness(level)
+                self.h.lib.led(0, 37)
+                self.h.lib.led(37, 74)
+                output = (ctypes.c_uint8 * (74 * 3))()
+                self.h.lib.read_rgb(output)
+                self.assertEqual(bytes(output), bytes(c * level // 255 for c in accent) * 74)
+
+    def test_old_firmware_probe_never_sends_pixel_palette(self):
+        class OldDevice:
+            def __init__(self):
+                self.writes = []
+            def write(self, data):
+                self.writes.append(data)
+            def read(self, size, timeout):
+                return self.writes[-1][1:]  # Legacy unhandled-value echo, not PX12.
+            def close(self):
+                pass
+        old = OldDevice()
+        with patch.object(host, 'open_device', return_value=old):
+            self.assertIsNone(host.try_apply('ristretto'))
+        self.assertEqual(len(old.writes), 1)
+        self.assertEqual(old.writes[0][1:3], bytes([2, 0xE2]))
+
+    def test_split_scene_accepts_unaligned_bytes_and_rejects_invalid_state(self):
+        self.h.choose('ristretto', True)
+        saved = (ctypes.c_uint8 * 40)()
+        self.h.lib.read_scene(saved)
+        self.h.choose('tokyo-night', False)
+        unaligned = (ctypes.c_uint8 * 41)()
+        unaligned[1:] = saved[:]
+        pointer = ctypes.cast(ctypes.addressof(unaligned) + 1, ctypes.POINTER(ctypes.c_uint8))
+        self.h.lib.sync_receive(pointer, 40)
+        self.assertEqual(self.h.lib.active_asset(), SCENES.index('coffee'))
+        self.assertEqual(self.h.lib.animated(), 1)
+        unaligned[33] = 255  # asset byte at offset 32 of the unaligned scene
+        self.h.lib.sync_receive(pointer, 40)
+        self.h.lib.sync_receive(pointer, 39)
+        self.assertEqual(self.h.lib.active_asset(), SCENES.index('coffee'))
+
+    def test_native_firmware_round_trip_with_real_host_code(self):
+        harness = self.h
+        class Device:
+            def write(self, data):
+                self.reply = harness.receive(data[1:])
+            def read(self, size, timeout):
+                return self.reply
+            def close(self):
+                pass
+        device = Device()
+        self.assertIsNotNone(host.probe(device))
+        for theme in THEMES:
+            host.apply_on(device, theme, False)
+            status = host.probe(device)
+            self.assertEqual(status['asset'], SCENES.index(THEMES[theme]))
+            self.assertFalse(status['animated'])
+        with patch.object(host, 'open_device', return_value=device):
+            host.apply_on(device, 'ristretto', True)
+            host.restore_preview('ristretto')
+            self.assertFalse(host.probe(device)['animated'])
+
+    def test_activation_is_explicit_and_firmware_version_scoped(self):
+        import json
+        with tempfile.TemporaryDirectory(prefix='elora-approval-') as directory:
+            settings = Path(directory) / 'settings.json'
+            for config, v1, v2 in (
+                ({'animations_enabled': False, 'approved_protocol_versions': [1, 2]}, False, False),
+                ({'animations_enabled': True, 'approved_protocol_versions': [1]}, True, False),
+                ({'animations_enabled': True, 'approved_protocol_versions': [2]}, False, True),
+                ({'animations_enabled': True, 'approved_protocol_versions': [1, 2]}, True, True),
+                ({'animations_enabled': True}, False, False),
+                ({'animations_enabled': 'true', 'approved_protocol_versions': [1]}, False, False),
+                ({'animations_enabled': True, 'approved_protocol_versions': [True, '2']}, False, False),
+            ):
+                settings.write_text(json.dumps(config))
+                with patch.object(host, 'SETTINGS', settings):
+                    self.assertEqual(host.enabled(1), v1)
+                    self.assertEqual(host.enabled(2), v2)
+
+    def test_requested_grouping_text_and_led_override(self):
+        self.assertEqual(THEMES['catppuccin'], THEMES['ethereal'])
+        self.assertEqual(THEMES['catppuccin-latte'], THEMES['flexoki-light'])
+        self.assertEqual(THEMES['everforest'], 'forest')
+        self.assertEqual(THEMES['last-horizon'], 'eye')
+        self.assertEqual(THEMES['lumon'], 'lumon')
+        self.assertEqual(THEMES['vantablack'], 'black')
+        self.assertEqual(set(render('lumon', 0).tobytes()), {0, 4})
+        self.assertEqual(set(render('black', 0).tobytes()), {0, 4})
+        self.assertEqual(theme_palette('vantablack')[0], (0, 0, 0))
+        self.assertEqual(theme_palette('vantablack')[4], (255, 255, 255))
+        first, _ = host.packets('ristretto', False, 1)
+        self.assertEqual(first[6:9], bytes.fromhex('3f1000'))
+        self.assertEqual(theme_palette('ristretto')[7], rgb(load_colors('ristretto')['accent']))
+
+    def test_bold_led_colors_keep_artwork_and_neutrals_unchanged(self):
+        expected = {
+            'nord': '#0080ff', 'catppuccin': '#0040ff', 'rose-pine': '#00ffff',
+            'solitude': '#ffffff', 'kanagawa': '#ffff00', 'osaka-jade': '#00ff00',
+            'everforest': '#00ff00', 'miasma': '#80ff00', 'tokyo-night': '#ff4060',
+            'hackerman': '#00ff00', 'retro-82': '#ff7900', 'last-horizon': '#ff0040',
+            'ethereal': '#6000ff', 'lupine': '#0000ff', 'lumon': '#00bfff',
+            'matte-black': '#ff7900', 'gruvbox': '#00ff00', 'ristretto': '#ff4000',
+            'catppuccin-latte': '#0040ff', 'flexoki-light': '#0040ff',
+            'jade-horse': '#00ff00', 'starship': '#ff7900',
+        }
+        self.assertEqual(set(expected) | {'white', 'vantablack'}, set(THEMES))
+        for theme, target in expected.items():
+            with self.subTest(theme=theme):
+                color = led_color(theme)
+                self.assertEqual(color, tuple(c // 4 for c in rgb(target)))
+                if theme not in ('tokyo-night', 'solitude'):
+                    self.assertEqual(min(color), 0, 'No white component in colored LEDs')
+                self.assertLessEqual(max(color), 63)
+                for version in (1, 2):
+                    a, b = host.packets(theme, True, 99, version=version)
+                    self.assertEqual(a[6:9], bytes(color))
+                    self.assertEqual(a[5], 1, 'Lighting must not disable motion')
+                    self.assertEqual(a[9:] + b[5:], bytes(native_palette(theme)))
+                self.assertEqual(theme_palette(theme)[7], rgb(load_colors(theme)['accent']))
+        for theme in ('white', 'vantablack'):
+            self.assertEqual(led_color(theme), tuple(c // 4 for c in rgb(load_colors(theme)['accent'])))
+        self.assertEqual(led_color('future-stock-theme', {'accent': '#123456'}), (4, 13, 21))
+
+    def test_global_led_dimming_does_not_compound_or_change_display(self):
+        for theme in THEMES:
+            for version in (1, 2):
+                first, second = host.packets(theme, True, 99, version=version)
+                for _ in range(3):
+                    self.assertEqual(host.packets(theme, True, 99, version=version), (first, second))
+                self.assertLessEqual(max(first[6:9]), 63)
+                self.assertEqual(first[9:] + second[5:], bytes(native_palette(theme)))
+        self.assertEqual(led_color('tokyo-night'), (63, 16, 24))
+        self.assertEqual(led_color('ristretto'), (63, 16, 0))
+        self.assertEqual(led_color('solitude'), (63, 63, 63))
+
+    def test_hackerman_runtime_actually_advances_pixels(self):
+        self.h.choose('hackerman', animated=True)
+        for _ in range(260):
+            self.tick(1000)
+        before = self.h.image()[4 * 270:176 * 270]
+        for _ in range(260):
+            self.tick(1000 + FRAME_MS)
+        after = self.h.image()[4 * 270:176 * 270]
+        self.assertNotEqual(before, after)
+        data = render('matrix', 1).tobytes()
+        pal = native_palette('hackerman')
+        expected = b''.join(expected_row(data[y * WIDTH:(y + 1) * WIDTH], pal) * 2 for y in range(HEIGHT))
+        self.assertEqual(after, expected)
+
+    def test_earlier_pixel_firmware_keeps_working_without_legacy_fallback(self):
+        class V1Device:
+            def __init__(self):
+                self.writes = []
+            def write(self, data):
+                self.writes.append(data)
+                payload = bytearray(data[1:])
+                if payload[:2] == bytes([2, 0xE2]):
+                    payload[2:6] = b'PX12'
+                    payload[6], payload[8] = 1, 12
+                elif payload[0] == 3:
+                    payload[2] |= 0x80
+                self.reply = bytes(payload)
+            def read(self, size, timeout):
+                return self.reply
+            def close(self):
+                pass
+        device = V1Device()
+        with patch.object(host, 'open_device', return_value=device):
+            self.assertEqual(host.try_apply('ristretto'), 0)
+        writes = [data[1:] for data in device.writes if data[1] == 3]
+        self.assertEqual(len(writes), 2)
+        self.assertEqual(writes[0][1], 0xE2)
+        self.assertEqual(writes[0][6:9], bytes.fromhex('3f1000'))
+        for theme in THEMES:
+            a, _ = host.packets(theme, False, 4, version=1)
+            self.assertLess(a[3], 12)
+            self.assertEqual(a[3], scene_id(theme, 1))
+        device.reply = bytes([2, 0xE2]) + b'PX12' + bytes([99, 0, 14]) + bytes(23)
+        with patch.object(host, 'request', return_value=device.reply):
+            with self.assertRaises(RuntimeError):
+                host.probe(device)
+
+    def test_exported_gifs_really_animate_and_text_really_stays_still(self):
+        from PIL import Image
+        import bake_pixels
+        with tempfile.TemporaryDirectory(prefix='elora-gifs-') as directory:
+            with patch.object(bake_pixels, 'THEMES', {'hackerman': 'matrix', 'vantablack': 'black'}):
+                bake_pixels.preview(Path(directory))
+            with Image.open(Path(directory) / 'hackerman.gif') as gif:
+                self.assertEqual(gif.n_frames, FRAMES)
+                first = gif.convert('RGB').tobytes()
+                gif.seek(1)
+                self.assertNotEqual(first, gif.convert('RGB').tobytes())
+                self.assertEqual(gif.info['duration'], FRAME_MS)
+            with Image.open(Path(directory) / 'all-themes.gif') as gif:
+                self.assertEqual(gif.n_frames, FRAMES)
+            with Image.open(Path(directory) / 'vantablack.gif') as gif:
+                self.assertEqual(gif.n_frames, 1)
+                data = gif.convert('RGB').tobytes()
+                self.assertEqual(set(zip(data[::3], data[1::3], data[2::3])), {(0, 0, 0), (255, 255, 255)})
+
+
+if __name__ == '__main__':
+    unittest.main()

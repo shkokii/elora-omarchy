@@ -1,0 +1,120 @@
+"""Shared pixel-scene IDs and semantic palettes. No hardware access."""
+from pathlib import Path
+import re
+import tomllib
+
+STOCK_THEMES = Path('/usr/share/omarchy/themes')
+PROTOCOL_VERSION = 2
+SCENES = ('aurora', 'koi', 'panda', 'forest', 'city', 'matrix', 'eye', 'moth',
+          'corridor', 'campfire', 'coffee', 'clouds', 'lumon', 'black')
+STATIC_SCENES = frozenset({'lumon', 'black'})
+LEGACY_SCENES = ('aurora', 'koi', 'panda', 'fox', 'city', 'matrix', 'sunset', 'moth',
+                 'corridor', 'campfire', 'coffee', 'clouds')
+LEGACY_ALIASES = {'forest': 'fox', 'eye': 'sunset', 'lumon': 'corridor', 'black': 'corridor'}
+# Deliberately bold LED targets, not screen-color matches. Pastel/teal accents
+# washed out or appeared blue on this keyboard. Favor the theme's color family
+# with no white component except Tokyo Night's requested warm pink blend;
+# leave neutral themes and unknown stock themes' hue alone.
+# These overrides never recolor the PX12 display palette.
+LED_BRIGHTNESS_PERCENT = 25  # Global LED scale; preserve the configured Vial setting.
+LED_OVERRIDES = {
+    'nord': '#0080ff', 'catppuccin': '#0040ff', 'rose-pine': '#00ffff',
+    'solitude': '#ffffff', 'kanagawa': '#ffff00', 'osaka-jade': '#00ff00',
+    'everforest': '#00ff00', 'miasma': '#80ff00', 'tokyo-night': '#ff4060',
+    'hackerman': '#00ff00', 'retro-82': '#ff7900', 'last-horizon': '#ff0040',
+    'ethereal': '#6000ff', 'lupine': '#0000ff', 'lumon': '#00bfff',
+    'matte-black': '#ff7900', 'gruvbox': '#00ff00', 'ristretto': '#ff4000',
+    'catppuccin-latte': '#0040ff', 'flexoki-light': '#0040ff',
+    'jade-horse': '#00ff00', 'starship': '#ff7900',
+}
+THEMES = {
+    'nord': 'aurora', 'catppuccin': 'aurora', 'rose-pine': 'aurora', 'solitude': 'aurora',
+    'kanagawa': 'koi', 'osaka-jade': 'panda', 'everforest': 'forest', 'miasma': 'forest',
+    'tokyo-night': 'city', 'hackerman': 'matrix', 'retro-82': 'matrix',
+    'last-horizon': 'eye', 'ethereal': 'aurora', 'lupine': 'moth',
+    'lumon': 'lumon', 'matte-black': 'corridor', 'vantablack': 'black',
+    'gruvbox': 'campfire', 'ristretto': 'coffee', 'catppuccin-latte': 'clouds',
+    'flexoki-light': 'clouds', 'white': 'clouds',
+    'jade-horse': 'panda', 'starship': 'aurora',
+}
+ROLES = ('background', 'outline', 'far', 'surface', 'foreground', 'highlight',
+         'accent_shadow', 'accent', 'accent_light', 'cyan', 'green', 'warm',
+         'yellow', 'magenta', 'ivory', 'deep')
+
+
+def rgb(value):
+    if not isinstance(value, str) or not re.fullmatch(r'#[0-9a-fA-F]{6}', value):
+        raise ValueError(f'Expected #RRGGBB, got {value!r}')
+    return tuple(bytes.fromhex(value[1:]))
+
+
+def mix(a, b, amount):
+    # Linear-light mixing, used only for derived shading roles. The named theme
+    # tokens themselves remain exact; no hue remapping or minimum brightness.
+    def linear(c):
+        c /= 255
+        return c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4
+    def encode(c):
+        return round(255 * (12.92 * c if c <= .0031308 else 1.055 * c ** (1 / 2.4) - .055))
+    return tuple(encode(linear(x) * (1 - amount) + linear(y) * amount) for x, y in zip(a, b))
+
+
+def load_colors(theme, root=STOCK_THEMES):
+    # Deliberately read stock files directly, never a user override directory.
+    path = root / theme / 'colors.toml'
+    if Path(theme).name != theme:
+        raise ValueError(f'Not an installed stock theme: {theme!r}')
+    if not path.is_file() and theme == 'osaka-jade' and root == STOCK_THEMES:
+        path = Path(__file__).parent / 'legacy_themes/osaka-jade.toml'
+    if not path.is_file():
+        raise ValueError(f'Not an installed stock theme: {theme!r}')
+    with path.open('rb') as stream:
+        return tomllib.load(stream)
+
+
+def palette(colors):
+    def pick(*names, fallback):
+        return rgb(next((colors[n] for n in names if n in colors), fallback))
+    bg = pick('background', fallback='#171717')
+    fg = pick('foreground', fallback='#eeeeee')
+    accent = pick('accent', 'blue', fallback='#888888')
+    ink = fg if colors.get('mode') == 'light' else mix(bg, (0, 0, 0), .65)
+    return [bg, ink, mix(bg, fg, .06), mix(bg, fg, .18), fg,
+            mix(fg, (255, 255, 255), .35), mix(bg, accent, .38), accent,
+            mix(accent, fg, .35), pick('cyan', 'accent', fallback='#888888'),
+            pick('green', 'accent', fallback='#888888'),
+            pick('orange', 'red', 'accent', fallback='#888888'),
+            pick('yellow', 'accent', fallback='#888888'),
+            pick('magenta', 'accent', fallback='#888888'),
+            mix(fg, (255, 255, 255), .72), mix(bg, (0, 0, 0), .85)]
+
+
+def rgb565(color):
+    r, g, b = color
+    return ((r >> 3) << 11) | ((g >> 2) << 5) | (b >> 3)
+
+
+def theme_palette(theme, colors=None):
+    pal = palette(load_colors(theme) if colors is None else colors)
+    if theme == 'vantablack':
+        # Explicit user request: pure white BLACK text on a pure black screen.
+        # This changes only display roles; LED accent remains the stock token.
+        pal[0], pal[4] = (0, 0, 0), (255, 255, 255)
+    return pal
+
+
+def led_color(theme, colors=None):
+    colors = load_colors(theme) if colors is None else colors
+    target = rgb(LED_OVERRIDES.get(theme, colors['accent']))
+    # Scale the original target once on each sync, never the last sent color.
+    # Uniform channel scaling keeps the chosen hue (apart from 8-bit rounding).
+    return tuple(channel * LED_BRIGHTNESS_PERCENT // 100 for channel in target)
+
+
+def scene_id(theme, version=PROTOCOL_VERSION):
+    name = THEMES.get(theme, 'aurora')
+    if version == 1:
+        return LEGACY_SCENES.index(LEGACY_ALIASES.get(name, name))
+    if version != PROTOCOL_VERSION:
+        raise ValueError(f'Unsupported pixel protocol version: {version}')
+    return SCENES.index(name)

@@ -1,0 +1,15 @@
+# Local activation preferences; new installs should start in safe preview mode.
+/host/pixel_settings.json
+
+# Python and local environments
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# The original root-level procedural coffee/panda UF2s are known to cause
+# typing problems. Keep them out of GitHub; use named candidate directories.
+/build/elora_omarchy_display.uf2
+/build/elora_omarchy_encoder_rev2.uf2
+
+.DS_Store

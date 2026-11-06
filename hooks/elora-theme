@@ -1,0 +1,14 @@
+#!/bin/bash
+# Omarchy theme-set / post-boot hook. $1 is the theme slug when theme-set calls it.
+set -euo pipefail
+THEME="${1:-}"
+if [[ -z "$THEME" && -f "$HOME/.local/state/omarchy/current/theme.name" ]]; then
+  THEME="$(tr -d '[:space:]' < "$HOME/.local/state/omarchy/current/theme.name")"
+fi
+HOOK_PATH="$(readlink -f -- "${BASH_SOURCE[0]}")"
+PROJECT_DIR="$(cd -- "$(dirname -- "$HOOK_PATH")/.." && pwd)"
+PYTHON="$PROJECT_DIR/.venv/bin/python"
+if [[ ! -x "$PYTHON" ]]; then
+  PYTHON="python3"
+fi
+exec "$PYTHON" "$PROJECT_DIR/host/apply_theme.py" "$THEME"

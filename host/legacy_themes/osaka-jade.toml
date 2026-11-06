@@ -1,0 +1,13 @@
+# Former stock palette, retained because Omarchy removed its colors.toml while
+# some installations still have Osaka Jade active. Never substitute blue.
+mode = "dark"
+accent = "#509475"
+background = "#111c18"
+foreground = "#C1C497"
+red = "#FF5345"
+yellow = "#459451"
+orange = "#a2734b"
+green = "#549e6a"
+cyan = "#2DD5B7"
+blue = "#509475"
+magenta = "#D2689C"
