@@ -32,52 +32,35 @@ Full theme → color → animation list: [docs/pixel-scenes.md](docs/pixel-scene
 
 ## AI-assisted installation
 
-Paste one of these prompts into a local coding agent. The repository is private —
-authenticate with `gh` on your machine if needed. **Never paste a GitHub token
-into the agent.**
+Paste a prompt into your coding agent. Repo may be private — use `gh` locally.
+Never paste a GitHub token.
 
-### Install host theme sync
+### 1. Install host theme sync
 
 ```text
-Install Elora × Omarchy from
-https://github.com/AndrijaSkontra/elora-omarchy-customization on this Omarchy
-Linux machine. Read the README and docs/installation.md, then follow the
-manual host-sync setup. Do not flash firmware or change Vial settings unless
-I ask. When finished, tell me what you installed and the command to apply the
-current theme.
+Install https://github.com/AndrijaSkontra/elora-omarchy-customization
+Read README + docs/installation.md and follow host-sync setup.
+Do not flash or change Vial unless I ask.
 ```
 
-### Flash firmware
+### 2. Flash firmware
 
-Each half of the keyboard has its own chip. **You** move the USB cable and
-double-tap RESET; the agent waits for the bootloader drive and copies the UF2.
+| Half | File |
+| --- | --- |
+| Left (display) | `build/pixel-candidate/elora_pixel_display.uf2` |
+| Right (knob) | `build/pixel-candidate/elora_pixel_encoder_rev2.uf2` |
 
-| Half | Module | File |
-| --- | --- | --- |
-| Left | Display | `build/pixel-candidate/elora_pixel_display.uf2` |
-| Right | Encoder knob | `build/pixel-candidate/elora_pixel_encoder_rev2.uf2` |
+1. Save Vial layout.
+2. USB → **left** → double-tap RESET → wait for `RPI-RP2` → copy left UF2.
+3. USB → **right** → double-tap RESET → wait for `RPI-RP2` → copy right UF2.
+4. Reconnect → re-import Vial layout → optional `host/apply_theme.py`.
 
-Before you start: save your Vial layout. It usually does **not** survive a flash —
-re-import it afterward. Flash both halves with matching firmware.
-
-What you and the agent do together:
-
-1. **Left (display)** — USB in the left half → **double-tap RESET** → wait for
-   `RPI-RP2` → agent copies `elora_pixel_display.uf2`.
-2. **Right (knob)** — **move USB** to the right half → **double-tap RESET** →
-   wait for `RPI-RP2` → agent copies `elora_pixel_encoder_rev2.uf2`.
-3. Reconnect normally → re-import Vial layout → optionally run
-   `host/apply_theme.py`.
-
-A long press is not enough; use two quick RESET presses. Software “reboot to
-bootloader” often fails — prefer the physical double-tap. More detail:
-[docs/installation.md](docs/installation.md#flashing-firmware).
+You do USB + RESET. Agent waits for `RPI-RP2` and copies. Details: [docs/installation.md](docs/installation.md#flashing-firmware).
 
 ```text
-Flash the Elora × Omarchy pixel firmware. Read the README section
-"AI-assisted installation → Flash firmware" and docs/installation.md, then
-walk me through that process (I move USB / double-tap RESET; you wait for
-RPI-RP2 and copy the UF2s). Remind me to re-import my Vial layout afterward.
+Flash Elora pixel firmware per README AI-assisted installation step 2.
+I move USB / double-tap RESET; you wait for RPI-RP2 and copy UF2s.
+Remind me to re-import Vial layout after.
 ```
 
 ## Manual installation
