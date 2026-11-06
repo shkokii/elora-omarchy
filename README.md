@@ -108,6 +108,10 @@ Requirements and safety:
 - Run the documented tests and perform only read-only device/status checks.
 - Do not send a theme update to the keyboard, enable animation, compile/flash
   firmware, or change Vial settings unless I explicitly ask.
+- If I later ask you to flash firmware, follow the README section
+  "Flashing firmware (required physical steps)" exactly: wait for me to
+  move the USB cable and double-tap RESET on each half; never assume a
+  software bootloader jump worked.
 - Do not change desktop themes, custom themes, or unrelated configuration.
 
 At the end, report what you installed, tests/status checks, any hooks you skipped,
@@ -146,7 +150,76 @@ The firmware targets **splitkb Halcyon Elora rev2** and requires a compatible QM
    qmk compile -kb splitkb/halcyon/elora/rev2 -km omarchy_pixel -e HLC_ENCODER_REV2=1 -e TARGET=elora_pixel_encoder_rev2
    ```
 
-The resulting UF2s are `elora_pixel_display.uf2` and `elora_pixel_encoder_rev2.uf2`. **Do not mix firmware versions across halves.** Flashing is a separate, user-authorized hardware operation; back up the Vial layout first and follow the board's bootloader instructions. The animation tests do not constitute a quantitative RP2040 input-latency certification.
+The resulting UF2s are `elora_pixel_display.uf2` and `elora_pixel_encoder_rev2.uf2`. **Do not mix firmware versions across halves.** Candidate builds also land under `build/pixel-candidate/`. Flashing is a separate, user-authorized hardware operation — see below. The animation tests do not constitute a quantitative RP2040 input-latency certification.
+
+### Flashing firmware (required physical steps)
+
+Each Elora half has its own RP2040. **You** must move the USB cable and enter the bootloader; an AI assistant can wait for the drive and copy the UF2, but it cannot press RESET for you.
+
+Hardware:
+
+| Half | Module | UF2 (pixel candidate) |
+| --- | --- | --- |
+| Left | TFT display | `build/pixel-candidate/elora_pixel_display.uf2` |
+| Right | Encoder knob (rev2) | `build/pixel-candidate/elora_pixel_encoder_rev2.uf2` |
+
+Before flashing:
+
+1. Export your Vial layout (File → Save current layout). Custom keymaps do **not** reliably survive a flash — plan to re-import afterward.
+2. Flash **both** halves with matching firmware. Do not mix an old half with a new half.
+
+#### Process that works
+
+1. **Left half (display)**
+   - Plug USB into the **left** half.
+   - Tell the assistant (or yourself) you are ready.
+   - **Double-tap RESET** on the left controller (two quick presses). A long press is not enough.
+   - Wait until a USB mass-storage drive named **`RPI-RP2`** appears.
+   - Copy `elora_pixel_display.uf2` onto that drive (or let the assistant do it once `RPI-RP2` is mounted).
+   - The drive disconnects when the flash is accepted; the half should reappear as `Halcyon Elora rev2`.
+
+2. **Right half (encoder)**
+   - **Move the USB cable** from the left half to the **right** half.
+   - **Double-tap RESET** on the right controller.
+   - When **`RPI-RP2`** appears, copy `elora_pixel_encoder_rev2.uf2` onto it.
+   - Wait for the half to reconnect as `Halcyon Elora rev2`.
+
+3. **After both halves**
+   - Reconnect the keyboard the way you normally use it (TRRS + USB on either half).
+   - Re-import your saved Vial layout.
+   - Optionally apply the current Omarchy theme:
+
+     ```bash
+     "$PROJECT/.venv/bin/python" "$PROJECT/host/apply_theme.py"
+     ```
+
+#### Important pitfalls
+
+- **Software bootloader jump** (VIA/Vial “reboot to bootloader”) often does nothing until Vial is unlocked. Prefer the physical double-tap RESET.
+- USB must be plugged into **the half being flashed**. The UF2 only lands on the half that shows up as `RPI-RP2`.
+- Do not start copying a UF2 until `/dev/disk/by-label/RPI-RP2` (or the mounted `RPI-RP2` folder) exists.
+- If a waiter times out, start a new wait after you enter the bootloader again.
+
+#### AI-assisted flash prompt
+
+Paste this when you want an agent to handle the copy steps while **you** do the cable/RESET work:
+
+```text
+Flash the Elora × Omarchy pixel firmware from
+~/dev/elora-omarchy-customization/build/pixel-candidate/
+(or ~/.local/share/elora-omarchy-customization/build/pixel-candidate/).
+
+Follow the README section "Flashing firmware (required physical steps)":
+1. Remind me to plug USB into the LEFT half and double-tap RESET.
+2. Wait for RPI-RP2, then copy elora_pixel_display.uf2 and wait for reboot.
+3. Remind me to move USB to the RIGHT half and double-tap RESET.
+4. Wait for RPI-RP2, then copy elora_pixel_encoder_rev2.uf2 and wait for reboot.
+5. Remind me to re-import my Vial layout backup.
+6. Only then run host/apply_theme.py if I want the current theme pushed.
+
+Do not claim the software bootloader jump worked. Do not flash unless I ask.
+Do not mix firmware versions across halves.
+```
 
 ## Previews and tests
 
