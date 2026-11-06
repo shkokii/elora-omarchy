@@ -41,16 +41,18 @@ See [all theme → color → animation mappings](docs/pixel-scenes.md#theme-ligh
 
 The repository contains the pixel-art sources, generated firmware assets, host sync scripts, Omarchy hook, tests, previews, and candidate UF2s. See [scene design, protocol, validation, and build details](docs/pixel-scenes.md).
 
-## Setup: host theme sync
+## Installation
 
-### Requirements
+### Manual installation: host theme sync
+
+#### Requirements
 
 - Omarchy Linux with stock themes installed under `/usr/share/omarchy/themes`.
 - Python 3.11+ and `python3-venv`.
 - USB access to the Halcyon Elora (`8d1d:a392`).
 - `hidapi` Python package/system library; listed with Pillow in `requirements.txt`.
 
-### Install
+#### Install
 
 ```bash
 PROJECT="$HOME/.local/share/elora-omarchy-customization"
@@ -81,7 +83,39 @@ Apply the current theme or specify a stock theme manually:
 
 Unknown/custom themes are not pushed. Animation approvals are version-scoped in the untracked `host/pixel_settings.json`; the example starts with animation disabled. After a controlled typing check, set `animations_enabled` to `true` and add the tested protocol version to `approved_protocol_versions`. Use `--still` for an immediate still-preview update.
 
-## Firmware build
+### AI-assisted installation
+
+If you use a local coding agent, paste this prompt into it. The repository is
+private, so first ensure your GitHub account has access; authenticate with `gh`
+on your own machine if needed. **Never paste a GitHub token into the agent.**
+
+```text
+Install the Elora × Omarchy theme-sync project from
+https://github.com/AndrijaSkontra/elora-omarchy-customization on this Omarchy
+Linux machine.
+
+Requirements and safety:
+- Work only in ~/.local/share/elora-omarchy-customization unless that directory
+  already exists; inspect it and preserve any existing user changes.
+- This repository is private. Use the machine's existing `gh`/Git credentials;
+  if access is missing, stop and ask me to grant access or authenticate. Never
+  ask me to paste a token or secret.
+- Read the repository README and follow its manual host-sync setup.
+- Inspect existing Omarchy hooks before installing. Do not replace a non-project
+  hook or delete/overwrite user files without asking first.
+- Preserve an existing host/pixel_settings.json. For a new install, copy the
+  example settings, which keep animation in safe still-preview mode by default.
+- Run the documented tests and perform only read-only device/status checks.
+- Do not send a theme update to the keyboard, enable animation, compile/flash
+  firmware, or change Vial settings unless I explicitly ask.
+- Do not change desktop themes, custom themes, or unrelated configuration.
+
+At the end, report what you installed, tests/status checks, any hooks you skipped,
+and the exact command I can run to apply the current theme. Do not claim animation
+or hardware latency was tested unless it actually was.
+```
+
+### Firmware build
 
 The firmware targets **splitkb Halcyon Elora rev2** and requires a compatible QMK/Vial checkout and QMK userspace.
 
