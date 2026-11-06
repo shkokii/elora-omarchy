@@ -6,11 +6,7 @@
   <img src="build/pixel-candidate/previews/all-themes.gif" alt="Animated overview of Elora pixel scenes across Omarchy themes" width="900">
 </p>
 
-<p align="center"><em>Shared pixel scenes, recolored live from each stock theme. The contact sheet below is a still; the GIF above is animated.</em></p>
-
-<p align="center">
-  <img src="build/pixel-candidate/previews/all-themes.png" alt="First-frame contact sheet of all supported themes" width="900">
-</p>
+<p align="center"><em>Shared pixel scenes, recolored live from each stock theme. The showcase below uses animated previews only.</em></p>
 
 ## Scenes in motion
 
@@ -121,8 +117,7 @@ The resulting UF2s are `elora_pixel_display.uf2` and `elora_pixel_encoder_rev2.u
 ## Previews and tests
 
 - Animated overview: [`all-themes.gif`](build/pixel-candidate/previews/all-themes.gif)
-- Static first-frame sheet: [`all-themes.png`](build/pixel-candidate/previews/all-themes.png)
-- Frame comparisons: [Everforest](build/pixel-candidate/previews/everforest-motion.png), [Hackerman](build/pixel-candidate/previews/hackerman-motion.png), [Last Horizon](build/pixel-candidate/previews/last-horizon-motion.png)
+- Selected animated previews: [Everforest](build/pixel-candidate/previews/everforest.gif), [Tokyo Night](build/pixel-candidate/previews/tokyo-night.gif), [Ristretto](build/pixel-candidate/previews/ristretto.gif)
 - Validation: `python3 -m unittest discover -s tests`
 
 Tests exercise the production player and host packet path with native harnesses and mocks. They verify artwork decoding, row-transfer bounds, animation advancement, protocol compatibility, palette/LED packet values, and still-preview behavior. They cannot replace testing on the actual keyboard.
