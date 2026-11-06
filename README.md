@@ -39,33 +39,12 @@ into the agent.**
 ### Install host theme sync
 
 ```text
-Install the Elora × Omarchy theme-sync project from
+Install Elora × Omarchy from
 https://github.com/AndrijaSkontra/elora-omarchy-customization on this Omarchy
-Linux machine.
-
-Requirements and safety:
-- Work only in ~/.local/share/elora-omarchy-customization unless that directory
-  already exists; inspect it and preserve any existing user changes.
-- This repository is private. Use the machine's existing `gh`/Git credentials;
-  if access is missing, stop and ask me to grant access or authenticate. Never
-  ask me to paste a token or secret.
-- Read the repository README and docs/installation.md; follow the manual
-  host-sync setup there.
-- Inspect existing Omarchy hooks before installing. Do not replace a non-project
-  hook or delete/overwrite user files without asking first.
-- Preserve an existing host/pixel_settings.json. For a new install, copy the
-  example settings, which keep animation in safe still-preview mode by default.
-- Run the documented tests and perform only read-only device/status checks.
-- Do not send a theme update to the keyboard, enable animation, compile/flash
-  firmware, or change Vial settings unless I explicitly ask.
-- If I later ask you to flash firmware, follow the flashing process in this
-  README: wait for me to move the USB cable and double-tap RESET on each half;
-  never assume a software bootloader jump worked.
-- Do not change desktop themes, custom themes, or unrelated configuration.
-
-At the end, report what you installed, tests/status checks, any hooks you skipped,
-and the exact command I can run to apply the current theme. Do not claim animation
-or hardware latency was tested unless it actually was.
+Linux machine. Read the README and docs/installation.md, then follow the
+manual host-sync setup. Do not flash firmware or change Vial settings unless
+I ask. When finished, tell me what you installed and the command to apply the
+current theme.
 ```
 
 ### Flash firmware
@@ -95,20 +74,10 @@ bootloader” often fails — prefer the physical double-tap. More detail:
 [docs/installation.md](docs/installation.md#flashing-firmware).
 
 ```text
-Flash the Elora × Omarchy pixel firmware from
-~/dev/elora-omarchy-customization/build/pixel-candidate/
-(or ~/.local/share/elora-omarchy-customization/build/pixel-candidate/).
-
-Follow the README "AI-assisted installation" flashing process:
-1. Remind me to plug USB into the LEFT half and double-tap RESET.
-2. Wait for RPI-RP2, then copy elora_pixel_display.uf2 and wait for reboot.
-3. Remind me to move USB to the RIGHT half and double-tap RESET.
-4. Wait for RPI-RP2, then copy elora_pixel_encoder_rev2.uf2 and wait for reboot.
-5. Remind me to re-import my Vial layout backup.
-6. Only then run host/apply_theme.py if I want the current theme pushed.
-
-Do not claim the software bootloader jump worked. Do not flash unless I ask.
-Do not mix firmware versions across halves.
+Flash the Elora × Omarchy pixel firmware. Read the README section
+"AI-assisted installation → Flash firmware" and docs/installation.md, then
+walk me through that process (I move USB / double-tap RESET; you wait for
+RPI-RP2 and copy the UF2s). Remind me to re-import my Vial layout afterward.
 ```
 
 ## Manual installation

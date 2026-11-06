@@ -3,6 +3,23 @@
 This document holds the technical install details. For a short overview and
 copy-paste AI prompts, see the [README](../README.md).
 
+## Guidance for AI assistants
+
+- Prefer installing under `~/.local/share/elora-omarchy-customization`. If that
+  directory already exists, inspect it and preserve user changes.
+- The GitHub repo may be private. Use the machine's existing `gh`/Git
+  credentials; never ask the user to paste a token.
+- Inspect existing Omarchy hooks before installing. Do not replace a non-project
+  hook without asking.
+- Preserve an existing `host/pixel_settings.json`. For a new install, copy
+  `host/pixel_settings.example.json` (animation starts disabled).
+- Do not send theme updates, enable animation, compile/flash firmware, or change
+  Vial settings unless the user explicitly asks.
+- When flashing, follow the physical process below: the user moves USB and
+  double-taps RESET; you wait for `RPI-RP2` and copy UF2s. Never assume a
+  software bootloader jump worked.
+- Do not change desktop themes, custom themes, or unrelated configuration.
+
 ## Manual host theme-sync install
 
 ### Requirements
