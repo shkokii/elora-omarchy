@@ -5,12 +5,13 @@ import tomllib
 
 STOCK_THEMES = Path('/usr/share/omarchy/themes')
 PROTOCOL_VERSION = 2
-SCENES = ('aurora', 'koi', 'panda', 'forest', 'city', 'matrix', 'eye', 'moth',
-          'corridor', 'campfire', 'coffee', 'clouds', 'lumon', 'black')
+SCENES = ('aurora', 'great_wave', 'panda', 'forest', 'city', 'matrix', 'eye', 'moth',
+          'ship', 'campfire', 'coffee', 'clouds', 'lumon', 'black')
 STATIC_SCENES = frozenset({'lumon', 'black'})
 LEGACY_SCENES = ('aurora', 'koi', 'panda', 'fox', 'city', 'matrix', 'sunset', 'moth',
                  'corridor', 'campfire', 'coffee', 'clouds')
-LEGACY_ALIASES = {'forest': 'fox', 'eye': 'sunset', 'lumon': 'corridor', 'black': 'corridor'}
+LEGACY_ALIASES = {'forest': 'fox', 'eye': 'sunset', 'lumon': 'corridor', 'black': 'corridor',
+                  'great_wave': 'koi', 'ship': 'corridor'}
 # Deliberately bold LED targets, not screen-color matches. Pastel/teal accents
 # washed out or appeared blue on this keyboard. Favor the theme's color family
 # with no white component except Tokyo Night's requested warm pink blend;
@@ -29,10 +30,10 @@ LED_OVERRIDES = {
 }
 THEMES = {
     'nord': 'aurora', 'catppuccin': 'aurora', 'rose-pine': 'aurora', 'solitude': 'aurora',
-    'kanagawa': 'koi', 'osaka-jade': 'panda', 'everforest': 'forest', 'miasma': 'forest',
+    'kanagawa': 'great_wave', 'osaka-jade': 'panda', 'everforest': 'forest', 'miasma': 'forest',
     'tokyo-night': 'city', 'hackerman': 'matrix', 'retro-82': 'matrix',
     'last-horizon': 'eye', 'ethereal': 'aurora', 'lupine': 'moth',
-    'lumon': 'lumon', 'matte-black': 'corridor', 'vantablack': 'black',
+    'lumon': 'lumon', 'matte-black': 'ship', 'vantablack': 'black',
     'gruvbox': 'campfire', 'ristretto': 'coffee', 'catppuccin-latte': 'clouds',
     'flexoki-light': 'clouds', 'white': 'clouds',
     'jade-horse': 'panda', 'starship': 'aurora',

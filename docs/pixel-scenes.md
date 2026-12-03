@@ -18,20 +18,24 @@ drawn offline using Pillow, never calculated on the RP2040.
 | Shared animation | Themes | Asset bytes |
 | --- | --- | ---: |
 | Aurora, stars, mountains | Nord, Catppuccin, Ethereal, Rose Pine, Solitude, Starship | 33,953 |
-| Circling koi, water ripples | Kanagawa | 38,329 |
+| Great Wave and Mt. Fuji | Kanagawa | 99,275 |
 | Breathing/blinking panda, bamboo | Osaka Jade, Jade Horse | 49,189 |
 | Swaying trees and falling leaves | Everforest, Miasma | 45,799 |
 | Rainy neon street, passing car | Tokyo Night | 36,055 |
 | Faster digital rain and changing glyphs | Hackerman, Retro-82 | 34,763 |
 | Looking/blinking eye | Last Horizon | 24,301 |
 | Moth and moon | Lupine | 19,617 |
-| Elevator/corridor | Matte Black | 11,437 |
+| Amber ship at sea | Matte Black | 49,405 |
 | Desert campfire, sparks | Gruvbox | 14,593 |
 | Steaming coffee mug, crema | Ristretto | 22,736 |
 | Sun and drifting clouds | Catppuccin Latte, Flexoki Light, White | 19,264 |
 | LUMON text only | Lumon | 343 |
 | White BLACK text on pure black | Vantablack | 298 |
-| **Total** | **24 supported names** | **350,677** |
+| **Total** | **24 supported names** | **449,591** |
+
+Kanagawa and Matte Black use indexed frame strips in `tools/pixel_frames/`,
+with one 68×86 frame after another in vertical order. Their pixel indices follow
+the same live theme palette as the drawn scenes.
 
 Catppuccin Latte and Flexoki Light already shared the same cloud/sun geometry;
 they continue to do so, with their own theme palettes. Catppuccin and Ethereal
@@ -144,8 +148,9 @@ Unknown pixel revisions are rejected explicitly, never silently sent E1 updates.
 `host/apply_theme.py` dispatches to PX12 only after this probe; otherwise its
 legacy behavior/guard is preserved. The v1 adapter retains valid old scene IDs:
 forest uses the old fox slot, eye the old sunset slot, and LUMON/BLACK the old
-corridor until version 2 is flashed. Color updates continue on v1 while new
-artwork awaits flashing. Both existing installed hooks already call that entry
+corridor until version 2 is flashed. The new Great Wave and ship replace the
+koi and corridor artwork at the same scene IDs. Color updates continue on older
+builds while new artwork awaits flashing. Both existing installed hooks already call that entry
 point; no desktop config or theme changes were made.
 
 The palette is sent in two acknowledged reports with matching scene/sequence

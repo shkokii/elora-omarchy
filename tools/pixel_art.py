@@ -4,6 +4,8 @@ Pixels are semantic palette indices, not fixed theme RGB values. All animation
 is baked into flash; none of this geometry executes on the keyboard.
 """
 import math
+from functools import cache
+from pathlib import Path
 from PIL import Image, ImageDraw
 
 WIDTH, HEIGHT, FRAMES, FRAME_MS = 68, 86, 60, 140
@@ -138,28 +140,6 @@ def aurora(d, f):
         d.polygon([(x, 69), (x - 4, 82), (x + 4, 82)], fill=DEEP)
 
 
-def koi(d, f):
-    for y in (13, 32, 53, 72):
-        points = [(x, y + round(wave(f, phase=x / 8 + y) * 2)) for x in range(68)]
-        d.line(points, fill=FAR)
-    for x, y, r in ((12, 22, 8), (51, 59, 11)):
-        oval(d, (x - r, y - r // 3, x + r, y + r // 3), None, SHADE)
-    oval(d, (3, 3, 20, 12), GREEN)
-    d.line((12, 7, 19, 2), fill=BG, width=2)
-    oval(d, (48, 73, 67, 83), GREEN)
-    for offset, body in ((0, IVORY), (math.pi, GOLD)):
-        a = 2 * math.pi * f / 60 + offset
-        x, y = 34 + math.cos(a) * 18, 43 + math.sin(a) * 23
-        vx, vy = -math.sin(a), math.cos(a)
-        def p(u, v):
-            return (round(x + vx * u - vy * v), round(y + vy * u + vx * v))
-        d.polygon([p(9, 0), p(3, -4), p(-6, -3), p(-9, 0), p(-6, 3), p(3, 4)], fill=body)
-        d.polygon([p(-7, 0), p(-13, -5 + wave(f, 15) * 2), p(-11, 0), p(-13, 5 + wave(f, 15) * 2)], fill=WARM)
-        d.polygon([p(3, -3), p(6, 0), p(1, 2), p(-1, -1)], fill=WARM)
-        d.polygon([p(-2, -3), p(-4, -7), p(2, -3)], fill=CYAN)
-        d.point(p(6, -1), fill=DEEP)
-
-
 def forest(d, f):
     # Only trees and their falling leaves: broad, visibly swaying silhouettes.
     # Sparse background leaves the motion readable at the keyboard's size.
@@ -279,24 +259,6 @@ def moth(d, f):
         leaf(d, bx, 82, 6, -4, GREEN)
 
 
-def corridor(d, f):
-    d.polygon([(0, 0), (21, 24), (21, 61), (0, 85)], fill=FAR)
-    d.polygon([(67, 0), (47, 24), (47, 61), (67, 85)], fill=MID)
-    d.rectangle((21, 24, 47, 61), fill=INK)
-    d.polygon([(0, 85), (21, 61), (47, 61), (67, 85)], fill=SHADE)
-    d.rectangle((24, 28, 44, 60), fill=ACC)
-    gap = max(0, round(wave(f) * 6))
-    d.rectangle((25 + gap, 29, 43 - gap, 59), fill=MID)
-    d.line((34, 29, 34, 59), fill=INK)
-    for y in (10, 19, 67, 77):
-        d.line((0, y, 21, 30 if y < 25 else 61), fill=BG)
-        d.line((67, y, 47, 30 if y < 25 else 61), fill=BG)
-    d.rectangle((28, 20, 39, 22), fill=GOLD)
-    for x in (8, 16, 52, 60):
-        d.line((x, 7, x + (3 if x < 30 else -3), 9), fill=IVORY, width=2)
-    d.line((34, 65, 34, 84), fill=ACC, width=2)
-
-
 def campfire(d, f):
     for x, y in ((6, 9), (16, 21), (44, 8), (59, 26), (34, 17)):
         d.point((x, y), fill=GOLD if (f + x) % 20 < 15 else MID)
@@ -368,11 +330,25 @@ def black(d, f):
     pixel_text(d, 'BLACK')
 
 
-DRAW = {fn.__name__: fn for fn in (aurora, koi, panda, forest, city, matrix, eye, moth,
-                                  corridor, campfire, coffee, clouds, lumon, black)}
+DRAW = {fn.__name__: fn for fn in (aurora, panda, forest, city, matrix, eye, moth,
+                                  campfire, coffee, clouds, lumon, black)}
+FRAME_STRIPS = frozenset({'ship', 'great_wave'})
+
+
+@cache
+def frame_strip(scene):
+    path = Path(__file__).with_name('pixel_frames') / f'{scene}.png'
+    with Image.open(path) as image:
+        if image.mode != 'P' or image.size != (WIDTH, HEIGHT * FRAMES):
+            raise ValueError(f'Expected an indexed {WIDTH}×{HEIGHT * FRAMES} frame strip: {path}')
+        return image.copy()
 
 
 def render(scene, frame):
+    frame %= FRAMES
+    if scene in FRAME_STRIPS:
+        top = frame * HEIGHT
+        return frame_strip(scene).crop((0, top, WIDTH, top + HEIGHT))
     image = Image.new('L', (WIDTH, HEIGHT), BG)
-    DRAW[scene](ImageDraw.Draw(image), frame % FRAMES)
+    DRAW[scene](ImageDraw.Draw(image), frame)
     return image

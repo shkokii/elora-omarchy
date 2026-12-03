@@ -10,16 +10,16 @@
   "firmware_budget_bytes": 1800000,
   "builds": {
     "elora_pixel_display": {
-      "flash_bytes": 459576,
-      "free_after_eeprom_bytes": 1629384,
-      "uf2_file_bytes": 919552,
-      "sha256": "69cf733416b98bb981109cc82afa4aceb073081beac21c2c249a1bac9e97ccc6"
+      "flash_bytes": 558488,
+      "free_after_eeprom_bytes": 1530472,
+      "uf2_file_bytes": 1117184,
+      "sha256": "6406827572b7a40c689849dcf13f0602cdd0598da6eecfe54dc1fa573cf9e6dd"
     },
     "elora_pixel_encoder_rev2": {
       "flash_bytes": 83508,
       "free_after_eeprom_bytes": 2005452,
       "uf2_file_bytes": 167424,
-      "sha256": "6657b230d3aade87f302ac256d31a814748d69b93af890871ad2294199adcea9"
+      "sha256": "94448b12687bf073e130d8f8493eabb7e4be56a2d15c25837d872e7545b8a971"
     }
   }
 }

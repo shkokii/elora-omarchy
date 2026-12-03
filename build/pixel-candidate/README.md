@@ -4,7 +4,8 @@
 - `elora_pixel_encoder_rev2.uf2` — right half with rev2 encoder
 
 These are matching PX12 protocol v2 builds with 14 scenes (12 animated and two
-static text scenes). Flash both halves as a pair; never mix them with PX12 v1 or
+static text scenes), including the Great Wave and ship at sea. Flash both halves
+as a pair; never mix them with PX12 v1 or
 legacy E1 firmware. `SHA256SUMS` verifies the UF2 copies and `build-info.json`
 records linked flash usage. UF2 transport size is not flash usage.
 

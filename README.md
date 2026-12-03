@@ -14,11 +14,11 @@
 | --- | --- | --- |
 | ![Everforest scene](build/pixel-candidate/previews/everforest.gif) | ![Tokyo Night scene](build/pixel-candidate/previews/tokyo-night.gif) | ![Ristretto scene](build/pixel-candidate/previews/ristretto.gif) |
 
-### Design concepts (README preview only — firmware unchanged)
+### Ship at sea and the Great Wave
 
 | Matte Black · amber ship at dark sea | Kanagawa · Great Wave & Mt. Fuji |
 | --- | --- |
-| ![Matte Black concept](build/pixel-candidate/previews/matte-black.gif) | ![Kanagawa concept](build/pixel-candidate/previews/kanagawa.gif) |
+| ![Matte Black ship animation](build/pixel-candidate/previews/matte-black.gif) | ![Kanagawa Great Wave animation](build/pixel-candidate/previews/kanagawa.gif) |
 
 | Theme | LED color | Animation |
 | --- | --- | --- |
@@ -27,8 +27,8 @@
 | Ristretto | `#3f1000` | Coffee |
 | Catppuccin | `#00103f` | Aurora |
 | Gruvbox | `#003f00` | Campfire |
-| Matte Black | `#3f1e00` | Ship at sea *(concept)* |
-| Kanagawa | `#3f3f00` | Great Wave *(concept)* |
+| Matte Black | `#3f1e00` | Ship at sea |
+| Kanagawa | `#3f3f00` | Great Wave |
 
 Full theme → color → animation list: [docs/pixel-scenes.md](docs/pixel-scenes.md#theme-lighting).
 
