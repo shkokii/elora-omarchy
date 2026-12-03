@@ -129,7 +129,7 @@ class PixelTests(unittest.TestCase):
     def test_all_current_stock_themes_and_exact_color_tokens(self):
         installed = {p.parent.name for p in STOCK_THEMES.glob('*/colors.toml')}
         self.assertTrue(installed <= THEMES.keys(), installed - THEMES.keys())
-        self.assertEqual(len(SCENES), 14)
+        self.assertEqual(len(SCENES), 16)
         self.assertEqual(len(ROLES), 16)
         for theme in THEMES:
             colors = load_colors(theme)
@@ -295,19 +295,20 @@ class PixelTests(unittest.TestCase):
         import json
         with tempfile.TemporaryDirectory(prefix='elora-approval-') as directory:
             settings = Path(directory) / 'settings.json'
-            for config, v1, v2 in (
-                ({'animations_enabled': False, 'approved_protocol_versions': [1, 2]}, False, False),
-                ({'animations_enabled': True, 'approved_protocol_versions': [1]}, True, False),
-                ({'animations_enabled': True, 'approved_protocol_versions': [2]}, False, True),
-                ({'animations_enabled': True, 'approved_protocol_versions': [1, 2]}, True, True),
-                ({'animations_enabled': True}, False, False),
-                ({'animations_enabled': 'true', 'approved_protocol_versions': [1]}, False, False),
-                ({'animations_enabled': True, 'approved_protocol_versions': [True, '2']}, False, False),
+            for config, approved in (
+                ({'animations_enabled': False, 'approved_protocol_versions': [1, 2, 3]}, ()),
+                ({'animations_enabled': True, 'approved_protocol_versions': [1]}, (1,)),
+                ({'animations_enabled': True, 'approved_protocol_versions': [2]}, (2,)),
+                ({'animations_enabled': True, 'approved_protocol_versions': [1, 2]}, (1, 2)),
+                ({'animations_enabled': True, 'approved_protocol_versions': [3]}, (3,)),
+                ({'animations_enabled': True}, ()),
+                ({'animations_enabled': 'true', 'approved_protocol_versions': [1]}, ()),
+                ({'animations_enabled': True, 'approved_protocol_versions': [True, '2', '3']}, ()),
             ):
                 settings.write_text(json.dumps(config))
                 with patch.object(host, 'SETTINGS', settings):
-                    self.assertEqual(host.enabled(1), v1)
-                    self.assertEqual(host.enabled(2), v2)
+                    for version in (1, 2, PROTOCOL_VERSION):
+                        self.assertEqual(host.enabled(version), version in approved)
 
     def test_requested_grouping_text_and_led_override(self):
         self.assertEqual(THEMES['catppuccin'], THEMES['ethereal'])
@@ -316,6 +317,8 @@ class PixelTests(unittest.TestCase):
         self.assertEqual(THEMES['last-horizon'], 'eye')
         self.assertEqual(THEMES['lumon'], 'lumon')
         self.assertEqual(THEMES['vantablack'], 'black')
+        self.assertEqual(THEMES['jade-horse'], 'jade_horse')
+        self.assertEqual(THEMES['retro-82'], 'vinyl')
         self.assertEqual(set(render('lumon', 0).tobytes()), {0, 4})
         self.assertEqual(set(render('black', 0).tobytes()), {0, 4})
         self.assertEqual(theme_palette('vantablack')[0], (0, 0, 0))
@@ -343,7 +346,7 @@ class PixelTests(unittest.TestCase):
                 if theme not in ('tokyo-night', 'solitude'):
                     self.assertEqual(min(color), 0, 'No white component in colored LEDs')
                 self.assertLessEqual(max(color), 63)
-                for version in (1, 2):
+                for version in (1, 2, PROTOCOL_VERSION):
                     a, b = host.packets(theme, True, 99, version=version)
                     self.assertEqual(a[6:9], bytes(color))
                     self.assertEqual(a[5], 1, 'Lighting must not disable motion')
@@ -355,7 +358,7 @@ class PixelTests(unittest.TestCase):
 
     def test_global_led_dimming_does_not_compound_or_change_display(self):
         for theme in THEMES:
-            for version in (1, 2):
+            for version in (1, 2, PROTOCOL_VERSION):
                 first, second = host.packets(theme, True, 99, version=version)
                 for _ in range(3):
                     self.assertEqual(host.packets(theme, True, 99, version=version), (first, second))
@@ -380,15 +383,17 @@ class PixelTests(unittest.TestCase):
         self.assertEqual(after, expected)
 
     def test_earlier_pixel_firmware_keeps_working_without_legacy_fallback(self):
-        class V1Device:
-            def __init__(self):
+        class EarlierDevice:
+            def __init__(self, version, count):
+                self.version = version
+                self.count = count
                 self.writes = []
             def write(self, data):
                 self.writes.append(data)
                 payload = bytearray(data[1:])
                 if payload[:2] == bytes([2, 0xE2]):
                     payload[2:6] = b'PX12'
-                    payload[6], payload[8] = 1, 12
+                    payload[6], payload[8] = self.version, self.count
                 elif payload[0] == 3:
                     payload[2] |= 0x80
                 self.reply = bytes(payload)
@@ -396,17 +401,20 @@ class PixelTests(unittest.TestCase):
                 return self.reply
             def close(self):
                 pass
-        device = V1Device()
-        with patch.object(host, 'open_device', return_value=device):
-            self.assertEqual(host.try_apply('ristretto'), 0)
-        writes = [data[1:] for data in device.writes if data[1] == 3]
-        self.assertEqual(len(writes), 2)
-        self.assertEqual(writes[0][1], 0xE2)
-        self.assertEqual(writes[0][6:9], bytes.fromhex('3f1000'))
-        for theme in THEMES:
-            a, _ = host.packets(theme, False, 4, version=1)
-            self.assertLess(a[3], 12)
-            self.assertEqual(a[3], scene_id(theme, 1))
+        for version, count in ((1, 12), (2, 14)):
+            device = EarlierDevice(version, count)
+            with patch.object(host, 'open_device', return_value=device):
+                self.assertEqual(host.try_apply('ristretto'), 0)
+            writes = [data[1:] for data in device.writes if data[1] == 3]
+            self.assertEqual(len(writes), 2)
+            self.assertEqual(writes[0][1], 0xE2)
+            self.assertEqual(writes[0][6:9], bytes.fromhex('3f1000'))
+            for theme in THEMES:
+                a, _ = host.packets(theme, False, 4, version=version)
+                self.assertLess(a[3], count)
+                self.assertEqual(a[3], scene_id(theme, version))
+            self.assertEqual(host.packets('jade-horse', False, 4, version=version)[0][3], 2)
+            self.assertEqual(host.packets('retro-82', False, 4, version=version)[0][3], 5)
         device.reply = bytes([2, 0xE2]) + b'PX12' + bytes([99, 0, 14]) + bytes(23)
         with patch.object(host, 'request', return_value=device.reply):
             with self.assertRaises(RuntimeError):

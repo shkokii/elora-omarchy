@@ -9,11 +9,13 @@
     "eye": 60,
     "forest": 60,
     "great_wave": 60,
+    "jade_horse": 60,
     "lumon": 1,
     "matrix": 60,
     "moth": 60,
     "panda": 60,
-    "ship": 60
+    "ship": 60,
+    "vinyl": 60
   },
   "frame_ms": 140,
   "frames": 60,
@@ -28,11 +30,13 @@
     "eye": 24301,
     "forest": 45799,
     "great_wave": 99275,
+    "jade_horse": 58874,
     "lumon": 343,
     "matrix": 34763,
     "moth": 19617,
     "panda": 49189,
-    "ship": 49405
+    "ship": 49405,
+    "vinyl": 62892
   },
   "themes": {
     "catppuccin": "aurora",
@@ -42,7 +46,7 @@
     "flexoki-light": "clouds",
     "gruvbox": "campfire",
     "hackerman": "matrix",
-    "jade-horse": "panda",
+    "jade-horse": "jade_horse",
     "kanagawa": "great_wave",
     "last-horizon": "eye",
     "lumon": "lumon",
@@ -51,7 +55,7 @@
     "miasma": "forest",
     "nord": "aurora",
     "osaka-jade": "panda",
-    "retro-82": "matrix",
+    "retro-82": "vinyl",
     "ristretto": "coffee",
     "rose-pine": "aurora",
     "solitude": "aurora",
@@ -60,6 +64,6 @@
     "vantablack": "black",
     "white": "clouds"
   },
-  "total_asset_bytes": 449591,
+  "total_asset_bytes": 571357,
   "width": 68
 }

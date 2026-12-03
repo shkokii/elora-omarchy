@@ -1,6 +1,6 @@
 # Elora × Omarchy
 
-**A tiny animated pixel-art display and theme-reactive RGB lighting for the splitkb Halcyon Elora rev2.** Fourteen shared scenes adapt to Omarchy's stock palettes: twelve animate, while Lumon and Vantablack are intentionally still.
+**A tiny animated pixel-art display and theme-reactive RGB lighting for the splitkb Halcyon Elora rev2.** Sixteen scenes adapt to Omarchy's stock palettes: fourteen animate, while Lumon and Vantablack are intentionally still.
 
 <p align="center">
   <img src="build/pixel-candidate/previews/all-themes.gif" alt="Animated overview of Elora pixel scenes across Omarchy themes" width="900">
@@ -14,19 +14,24 @@
 | --- | --- | --- |
 | ![Everforest scene](build/pixel-candidate/previews/everforest.gif) | ![Tokyo Night scene](build/pixel-candidate/previews/tokyo-night.gif) | ![Ristretto scene](build/pixel-candidate/previews/ristretto.gif) |
 
-### Ship at sea, Great Wave, Jade Horse, and Retro-82
+### Theme-specific animations
 
 | Matte Black · amber ship at dark sea | Kanagawa · Great Wave & Mt. Fuji | Jade Horse · galloping jade horse | Retro-82 · spinning vinyl |
 | --- | --- | --- | --- |
 | ![Matte Black ship animation](build/pixel-candidate/previews/matte-black.gif) | ![Kanagawa Great Wave animation](build/pixel-candidate/previews/kanagawa.gif) | ![Jade Horse gallop animation](build/pixel-candidate/previews/jade-horse.gif) | ![Retro-82 vinyl animation](build/pixel-candidate/previews/retro-82.gif) |
+
+| Gruvbox · wildflower basket | Solitude · summit climber | Catppuccin · Totoro & soot sprites |
+| --- | --- | --- |
+| ![Gruvbox flower basket animation](build/pixel-candidate/previews/gruvbox.gif) | ![Solitude mountaineer animation](build/pixel-candidate/previews/solitude.gif) | ![Catppuccin Totoro animation](build/pixel-candidate/previews/catppuccin.gif) |
 
 | Theme | LED color | Animation |
 | --- | --- | --- |
 | Everforest | `#003f00` | Forest |
 | Tokyo Night | `#3f1018` | City |
 | Ristretto | `#3f1000` | Coffee |
-| Catppuccin | `#00103f` | Aurora |
-| Gruvbox | `#003f00` | Campfire |
+| Catppuccin | `#00103f` | Totoro |
+| Gruvbox | `#003f00` | Flower basket |
+| Solitude | `#3f3f3f` | Mountaineer |
 | Matte Black | `#3f1e00` | Ship at sea |
 | Kanagawa | `#3f3f00` | Great Wave |
 | Jade Horse | `#003f00` | Jade horse |

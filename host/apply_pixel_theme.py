@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PX12 theme sync. Refuses old firmware; --test runs a timed animation trial.
+"""PX12 theme sync. Refuses unsupported firmware; --test runs a timed animation trial.
 
 Normal hooks animate only explicitly approved firmware versions. Other versions
 show a still preview. Does not change the desktop theme.
@@ -11,7 +11,7 @@ import struct
 import time
 from pathlib import Path
 
-from pixel_themes import (STOCK_THEMES, SCENES, LEGACY_SCENES, THEMES, PROTOCOL_VERSION,
+from pixel_themes import (STOCK_THEMES, SCENES_BY_VERSION, PROTOCOL_VERSION,
                           load_colors, theme_palette, led_color, scene_id, rgb565)
 
 MAGIC = 0xE2
@@ -37,8 +37,8 @@ def probe(device):
     reply = request(device, bytes([2, MAGIC]), bytes([2, MAGIC]) + b'PX12')
     if reply is None or len(reply) < 24:
         return None
-    supported = {1: len(LEGACY_SCENES), PROTOCOL_VERSION: len(SCENES)}
-    if supported.get(reply[6]) != reply[8]:
+    scenes = SCENES_BY_VERSION.get(reply[6])
+    if scenes is None or len(scenes) != reply[8]:
         raise RuntimeError('Unsupported pixel firmware revision; refusing legacy fallback or scene update')
     return {'version': reply[6], 'scene_count': reply[8],
             'display_half': bool(reply[7]), 'seen': bool(reply[9]), 'asset': reply[10],
@@ -74,7 +74,7 @@ def apply_on(device, theme, animated, status=None):
     for payload, ack in ((first, 0x81), (second, 0x82)):
         if request(device, payload, bytes([3, MAGIC, ack, payload[3], sequence])) is None:
             raise RuntimeError('Pixel palette transaction was not acknowledged; no activation assumed')
-    names = LEGACY_SCENES if status['version'] == 1 else SCENES
+    names = SCENES_BY_VERSION[status['version']]
     print(f'PX12 v{status["version"]} {theme}: {names[first[3]]}, '
           f'{"animated" if animated else "static preview"}, LED=#{bytes(led_color(theme)).hex()}')
 
