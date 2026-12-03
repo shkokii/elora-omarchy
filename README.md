@@ -1,6 +1,6 @@
 # Elora × Omarchy
 
-**A tiny animated pixel-art display and theme-reactive RGB lighting for the splitkb Halcyon Elora rev2.** Sixteen scenes adapt to Omarchy's stock palettes: fourteen animate, while Lumon and Vantablack are intentionally still.
+**A tiny animated pixel-art display and theme-reactive RGB lighting for the splitkb Halcyon Elora rev2.** Eighteen scenes adapt to Omarchy's stock palettes: sixteen animate, while Lumon and Vantablack are intentionally still.
 
 <p align="center">
   <img src="build/pixel-candidate/previews/all-themes.gif" alt="Animated overview of Elora pixel scenes across Omarchy themes" width="900">
@@ -20,9 +20,13 @@
 | --- | --- | --- | --- |
 | ![Matte Black ship animation](build/pixel-candidate/previews/matte-black.gif) | ![Kanagawa Great Wave animation](build/pixel-candidate/previews/kanagawa.gif) | ![Jade Horse gallop animation](build/pixel-candidate/previews/jade-horse.gif) | ![Retro-82 vinyl animation](build/pixel-candidate/previews/retro-82.gif) |
 
-| Gruvbox · wildflower basket | Solitude · summit climber | Catppuccin · Totoro & soot sprites |
+| Gruvbox · wildflower basket | Solitude · summit climber | Catppuccin · Totoro & soot sprites | Catppuccin Latte · Totoro (light) |
+| --- | --- | --- | --- |
+| ![Gruvbox flower basket animation](build/pixel-candidate/previews/gruvbox.gif) | ![Solitude mountaineer animation](build/pixel-candidate/previews/solitude.gif) | ![Catppuccin Totoro animation](build/pixel-candidate/previews/catppuccin.gif) | ![Catppuccin Latte Totoro animation](build/pixel-candidate/previews/catppuccin-latte.gif) |
+
+| Nord · Black Moon & orbital rings | Starship · Starbase liftoff | Miasma · crowned specter & mist |
 | --- | --- | --- |
-| ![Gruvbox flower basket animation](build/pixel-candidate/previews/gruvbox.gif) | ![Solitude mountaineer animation](build/pixel-candidate/previews/solitude.gif) | ![Catppuccin Totoro animation](build/pixel-candidate/previews/catppuccin.gif) |
+| ![Nord Black Moon animation](build/pixel-candidate/previews/nord.gif) | ![Starship liftoff animation](build/pixel-candidate/previews/starship.gif) | ![Miasma specter animation](build/pixel-candidate/previews/miasma.gif) |
 
 | Theme | LED color | Animation |
 | --- | --- | --- |
@@ -30,8 +34,12 @@
 | Tokyo Night | `#3f1018` | City |
 | Ristretto | `#3f1000` | Coffee |
 | Catppuccin | `#00103f` | Totoro |
+| Catppuccin Latte | `#00103f` | Totoro (light) |
 | Gruvbox | `#003f00` | Flower basket |
 | Solitude | `#3f3f3f` | Mountaineer |
+| Nord | `#00203f` | Black Moon |
+| Starship | `#3f1e00` | Starship liftoff |
+| Miasma | `#203f00` | Crowned specter |
 | Matte Black | `#3f1e00` | Ship at sea |
 | Kanagawa | `#3f3f00` | Great Wave |
 | Jade Horse | `#003f00` | Jade horse |

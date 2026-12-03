@@ -259,26 +259,6 @@ def moth(d, f):
         leaf(d, bx, 82, 6, -4, GREEN)
 
 
-def campfire(d, f):
-    for x, y in ((6, 9), (16, 21), (44, 8), (59, 26), (34, 17)):
-        d.point((x, y), fill=GOLD if (f + x) % 20 < 15 else MID)
-    d.polygon([(0, 60), (12, 46), (30, 61), (51, 43), (67, 57), (67, 85), (0, 85)], fill=FAR)
-    d.polygon([(0, 72), (26, 61), (49, 69), (67, 63), (67, 85), (0, 85)], fill=SHADE)
-    oval(d, (11, 61, 58, 85), MID)
-    oval(d, (20, 69, 50, 79), INK)
-    d.line((23, 71, 44, 77), fill=WARM, width=4)
-    d.line((24, 77, 45, 70), fill=ACC, width=4)
-    tip = round(wave(f, 15) * 3)
-    d.polygon([(23, 70), (28, 56), (30, 62), (35 + tip, 43), (39, 59), (44, 54), (46, 70), (35, 74)], fill=WARM)
-    d.polygon([(28, 70), (33, 56 + tip), (36, 62), (40, 56), (41, 70), (35, 73)], fill=GOLD)
-    d.polygon([(32, 70), (35, 62), (38, 70)], fill=IVORY)
-    for i in range(5):
-        age = (f + i * 12) % 60
-        d.point((round(33 + wave(age, phase=i) * 6), 64 - age // 2), fill=GOLD if age < 40 else SHADE)
-    d.line((9, 78, 9, 63), fill=INK, width=3)
-    d.line((9, 69, 5, 69, 5, 64), fill=INK, width=2)
-
-
 def clouds(d, f):
     oval(d, (10, 12, 54, 56), FAR)
     oval(d, (18, 20, 46, 48), GOLD)
@@ -331,8 +311,9 @@ def black(d, f):
 
 
 DRAW = {fn.__name__: fn for fn in (aurora, panda, forest, city, matrix, eye, moth,
-                                  campfire, coffee, clouds, lumon, black)}
-FRAME_STRIPS = frozenset({'ship', 'great_wave', 'jade_horse', 'vinyl'})
+                                  coffee, clouds, lumon, black)}
+FRAME_STRIPS = frozenset({'ship', 'great_wave', 'jade_horse', 'vinyl',
+                         'flower_basket', 'mountaineer', 'totoro'})
 
 
 @cache

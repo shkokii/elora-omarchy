@@ -1,23 +1,25 @@
-# Shared pixel-scene candidate (PX12 version 3)
+# Shared pixel-scene candidate (PX12 version 4)
 
 This is a separate shared-pixel keymap, not an update to the legacy E1 renderer.
-The current candidate is **PX12 v3 with 16 scenes**; keep its two halves paired.
-The host supports PX12 v1, v2 and v3 while retaining a separate E1 fallback. The
+The current candidate is **PX12 v4 with 18 scenes**; keep its two halves paired.
+The host supports PX12 v1 through v4 while retaining a separate E1 fallback. The
 player bounds drawing and transfer work to one physical row per QMK loop, but
 native tests and a successful animation report do not constitute quantitative
 input-latency certification on every board/setup.
 
 ## Artwork and storage
 
-Sixteen original 68×86, 16-role pixel illustrations are scaled 2× to the 135×172
-playfield (the last source column is clipped by one physical pixel). Fourteen have
+Eighteen original 68×86, 16-role pixel illustrations are scaled 2× to the 135×172
+playfield (the last source column is clipped by one physical pixel). Sixteen have
 60 frames at a target 140 ms interval, a nominal 8.4-second loop. The two
 text-only scenes store **one frame each** and intentionally remain still. Pixel art is
 drawn offline using Pillow, never calculated on the RP2040.
 
 | Shared animation | Themes | Asset bytes |
 | --- | --- | ---: |
-| Aurora, stars, mountains | Nord, Catppuccin, Ethereal, Rose Pine, Solitude, Starship | 33,953 |
+| Aurora, stars, mountains | Nord, Ethereal, Rose Pine, Starship | 33,953 |
+| Totoro and soot sprites | Catppuccin | 34,372 |
+| Summit climber | Solitude | 88,881 |
 | Great Wave and Mt. Fuji | Kanagawa | 99,275 |
 | Breathing/blinking panda, bamboo | Osaka Jade | 49,189 |
 | Galloping horse | Jade Horse | 58,874 |
@@ -28,20 +30,20 @@ drawn offline using Pillow, never calculated on the RP2040.
 | Looking/blinking eye | Last Horizon | 24,301 |
 | Moth and moon | Lupine | 19,617 |
 | Amber ship at sea | Matte Black | 49,405 |
-| Desert campfire, sparks | Gruvbox | 14,593 |
+| Wildflower basket | Gruvbox | 30,217 |
 | Steaming coffee mug, crema | Ristretto | 22,736 |
 | Sun and drifting clouds | Catppuccin Latte, Flexoki Light, White | 19,264 |
 | LUMON text only | Lumon | 343 |
 | White BLACK text on pure black | Vantablack | 298 |
-| **Total** | **24 supported names** | **571,357** |
+| **Total** | **24 supported names** | **710,234** |
 
-Kanagawa, Matte Black, Jade Horse and Retro-82 use indexed frame strips in `tools/pixel_frames/`,
+The theme-specific preview artwork uses indexed frame strips in `tools/pixel_frames/`,
 with one 68×86 frame after another in vertical order. Their pixel indices follow
 the same live theme palette as the drawn scenes.
 
 Catppuccin Latte and Flexoki Light already shared the same cloud/sun geometry;
-they continue to do so, with their own theme palettes. Catppuccin and Ethereal
-now share aurora. Everforest/Miasma no longer contain a fox.
+they continue to do so, with their own theme palettes. Ethereal continues to use
+aurora. Everforest/Miasma no longer contain a fox.
 
 The installed stock collection changed during this work: it now has **23 valid
 `colors.toml` palettes**, including Jade Horse and Starship. Osaka Jade's stock
@@ -145,7 +147,7 @@ Osaka palette instead of silently choosing defaults.
 
 PX12 uses VIA value **0xE2**, separate from legacy **0xE1**. The host first sends
 a read-only capability query, requiring `PX12` and a supported revision/count
-pair (v1/12, v2/14 or v3/16). Old E1 firmware is never sent pixel activation packets.
+pair (v1/12, v2/14, v3/16 or v4/18). Old E1 firmware is never sent pixel activation packets.
 Unknown pixel revisions are rejected explicitly, never silently sent E1 updates.
 `host/apply_theme.py` dispatches to PX12 only after this probe; otherwise its
 legacy behavior/guard is preserved. The v1 adapter retains valid old scene IDs:
@@ -153,8 +155,9 @@ forest uses the old fox slot, eye the old sunset slot, and LUMON/BLACK the old
 corridor until version 2 is flashed. The Great Wave and ship replace the koi and
 corridor artwork at the same scene IDs in the later v2 build. Version 3 appends
 two slots for Jade Horse and Retro-82; v1 and v2 still use their original panda
-and digital-rain slots. Color updates continue on older builds. Use the updated
-host with v3.
+and digital-rain slots. Version 4 replaces the campfire with the flower basket
+and adds mountaineer and Totoro slots. Earlier builds keep the campfire for
+Gruvbox and aurora for Solitude and Catppuccin. Use the updated host with v4.
 
 The palette is sent in two acknowledged reports with matching scene/sequence
 IDs; only the second report commits the complete palette, dimmed LED target and
@@ -203,12 +206,12 @@ Flash both halves with the same revision.
 New installs should copy `host/pixel_settings.example.json` to
 `host/pixel_settings.json`; the example starts in static-preview mode. Animation
 approval is version-scoped and should be enabled only after each firmware version
-is tested on the target keyboard. To enable PX12 v3 after testing, set
-`animations_enabled` to `true` and include `3` in `approved_protocol_versions`.
+is tested on the target keyboard. To enable PX12 v4 after testing, set
+`animations_enabled` to `true` and include `4` in `approved_protocol_versions`.
 
 ```bash
 python3 host/apply_theme.py
-python3 host/apply_pixel_theme.py --test jade-horse
+python3 host/apply_pixel_theme.py --test gruvbox
 python3 host/apply_pixel_theme.py --status
 ```
 
@@ -220,7 +223,7 @@ both halves. Keep a still-preview recovery available:
 python3 host/apply_pixel_theme.py --still
 ```
 
-After explicit approval following v3 hardware validation, add `3` to
+After explicit approval following v4 hardware validation, add `4` to
 `approved_protocol_versions`, keep `animations_enabled: true`, and reapply the
 current theme. To recover, set the flag to `false` or remove the affected version
 from the approval list before reapplying, so hooks cannot reactivate motion.

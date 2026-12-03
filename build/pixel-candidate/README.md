@@ -1,10 +1,10 @@
-# PX12 v3 candidate artifacts
+# PX12 v4 candidate artifacts
 
 - `elora_pixel_display.uf2` — left half with TFT
 - `elora_pixel_encoder_rev2.uf2` — right half with rev2 encoder
 
-These are matching PX12 v3 builds with 16 scenes (14 animated and two static
-text scenes), including the Jade Horse gallop and Retro-82 turntable. Flash both
+These are matching PX12 v4 builds with 18 scenes (16 animated and two static
+text scenes), including the wildflower basket, mountaineer and Totoro. Flash both
 halves as a pair. `SHA256SUMS` verifies the UF2 copies and `build-info.json`
 records linked flash usage. UF2 transport size is not flash usage.
 

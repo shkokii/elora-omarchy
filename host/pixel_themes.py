@@ -4,15 +4,18 @@ import re
 import tomllib
 
 STOCK_THEMES = Path('/usr/share/omarchy/themes')
-PROTOCOL_VERSION = 3
+PROTOCOL_VERSION = 4
 V2_SCENES = ('aurora', 'great_wave', 'panda', 'forest', 'city', 'matrix', 'eye', 'moth',
              'ship', 'campfire', 'coffee', 'clouds', 'lumon', 'black')
-SCENES = V2_SCENES + ('jade_horse', 'vinyl')
+V3_SCENES = V2_SCENES + ('jade_horse', 'vinyl')
+SCENES = tuple('flower_basket' if name == 'campfire' else name for name in V3_SCENES) + (
+    'mountaineer', 'totoro')
 STATIC_SCENES = frozenset({'lumon', 'black'})
 LEGACY_SCENES = ('aurora', 'koi', 'panda', 'fox', 'city', 'matrix', 'sunset', 'moth',
                  'corridor', 'campfire', 'coffee', 'clouds')
-SCENES_BY_VERSION = {1: LEGACY_SCENES, 2: V2_SCENES, PROTOCOL_VERSION: SCENES}
-V2_ALIASES = {'jade_horse': 'panda', 'vinyl': 'matrix'}
+SCENES_BY_VERSION = {1: LEGACY_SCENES, 2: V2_SCENES, 3: V3_SCENES, PROTOCOL_VERSION: SCENES}
+V3_FALLBACKS = {'flower_basket': 'campfire', 'mountaineer': 'aurora', 'totoro': 'aurora'}
+V2_FALLBACKS = {'jade_horse': 'panda', 'vinyl': 'matrix'}
 LEGACY_ALIASES = {'forest': 'fox', 'eye': 'sunset', 'lumon': 'corridor', 'black': 'corridor',
                   'great_wave': 'koi', 'ship': 'corridor'}
 # Deliberately bold LED targets, not screen-color matches. Pastel/teal accents
@@ -32,12 +35,12 @@ LED_OVERRIDES = {
     'jade-horse': '#00ff00', 'starship': '#ff7900',
 }
 THEMES = {
-    'nord': 'aurora', 'catppuccin': 'aurora', 'rose-pine': 'aurora', 'solitude': 'aurora',
+    'nord': 'aurora', 'catppuccin': 'totoro', 'rose-pine': 'aurora', 'solitude': 'mountaineer',
     'kanagawa': 'great_wave', 'osaka-jade': 'panda', 'everforest': 'forest', 'miasma': 'forest',
     'tokyo-night': 'city', 'hackerman': 'matrix', 'retro-82': 'vinyl',
     'last-horizon': 'eye', 'ethereal': 'aurora', 'lupine': 'moth',
     'lumon': 'lumon', 'matte-black': 'ship', 'vantablack': 'black',
-    'gruvbox': 'campfire', 'ristretto': 'coffee', 'catppuccin-latte': 'clouds',
+    'gruvbox': 'flower_basket', 'ristretto': 'coffee', 'catppuccin-latte': 'clouds',
     'flexoki-light': 'clouds', 'white': 'clouds',
     'jade-horse': 'jade_horse', 'starship': 'aurora',
 }
@@ -120,8 +123,10 @@ def scene_id(theme, version=PROTOCOL_VERSION):
     if scenes is None:
         raise ValueError(f'Unsupported pixel protocol version: {version}')
     name = THEMES.get(theme, 'aurora')
-    if version < 3:
-        name = V2_ALIASES.get(name, name)
+    if version <= 3:
+        name = V3_FALLBACKS.get(name, name)
+    if version <= 2:
+        name = V2_FALLBACKS.get(name, name)
     if version == 1:
         name = LEGACY_ALIASES.get(name, name)
     return scenes.index(name)

@@ -129,7 +129,7 @@ class PixelTests(unittest.TestCase):
     def test_all_current_stock_themes_and_exact_color_tokens(self):
         installed = {p.parent.name for p in STOCK_THEMES.glob('*/colors.toml')}
         self.assertTrue(installed <= THEMES.keys(), installed - THEMES.keys())
-        self.assertEqual(len(SCENES), 16)
+        self.assertEqual(len(SCENES), 18)
         self.assertEqual(len(ROLES), 16)
         for theme in THEMES:
             colors = load_colors(theme)
@@ -299,19 +299,23 @@ class PixelTests(unittest.TestCase):
                 ({'animations_enabled': False, 'approved_protocol_versions': [1, 2, 3]}, ()),
                 ({'animations_enabled': True, 'approved_protocol_versions': [1]}, (1,)),
                 ({'animations_enabled': True, 'approved_protocol_versions': [2]}, (2,)),
-                ({'animations_enabled': True, 'approved_protocol_versions': [1, 2]}, (1, 2)),
+                ({'animations_enabled': True, 'approved_protocol_versions': [1, 2, 3]}, (1, 2, 3)),
                 ({'animations_enabled': True, 'approved_protocol_versions': [3]}, (3,)),
+                ({'animations_enabled': True, 'approved_protocol_versions': [4]}, (4,)),
                 ({'animations_enabled': True}, ()),
                 ({'animations_enabled': 'true', 'approved_protocol_versions': [1]}, ()),
                 ({'animations_enabled': True, 'approved_protocol_versions': [True, '2', '3']}, ()),
             ):
                 settings.write_text(json.dumps(config))
                 with patch.object(host, 'SETTINGS', settings):
-                    for version in (1, 2, PROTOCOL_VERSION):
+                    for version in range(1, PROTOCOL_VERSION + 1):
                         self.assertEqual(host.enabled(version), version in approved)
 
     def test_requested_grouping_text_and_led_override(self):
-        self.assertEqual(THEMES['catppuccin'], THEMES['ethereal'])
+        self.assertEqual(THEMES['ethereal'], 'aurora')
+        self.assertEqual(THEMES['catppuccin'], 'totoro')
+        self.assertEqual(THEMES['gruvbox'], 'flower_basket')
+        self.assertEqual(THEMES['solitude'], 'mountaineer')
         self.assertEqual(THEMES['catppuccin-latte'], THEMES['flexoki-light'])
         self.assertEqual(THEMES['everforest'], 'forest')
         self.assertEqual(THEMES['last-horizon'], 'eye')
@@ -346,7 +350,7 @@ class PixelTests(unittest.TestCase):
                 if theme not in ('tokyo-night', 'solitude'):
                     self.assertEqual(min(color), 0, 'No white component in colored LEDs')
                 self.assertLessEqual(max(color), 63)
-                for version in (1, 2, PROTOCOL_VERSION):
+                for version in range(1, PROTOCOL_VERSION + 1):
                     a, b = host.packets(theme, True, 99, version=version)
                     self.assertEqual(a[6:9], bytes(color))
                     self.assertEqual(a[5], 1, 'Lighting must not disable motion')
@@ -358,7 +362,7 @@ class PixelTests(unittest.TestCase):
 
     def test_global_led_dimming_does_not_compound_or_change_display(self):
         for theme in THEMES:
-            for version in (1, 2, PROTOCOL_VERSION):
+            for version in range(1, PROTOCOL_VERSION + 1):
                 first, second = host.packets(theme, True, 99, version=version)
                 for _ in range(3):
                     self.assertEqual(host.packets(theme, True, 99, version=version), (first, second))
@@ -401,7 +405,7 @@ class PixelTests(unittest.TestCase):
                 return self.reply
             def close(self):
                 pass
-        for version, count in ((1, 12), (2, 14)):
+        for version, count in ((1, 12), (2, 14), (3, 16)):
             device = EarlierDevice(version, count)
             with patch.object(host, 'open_device', return_value=device):
                 self.assertEqual(host.try_apply('ristretto'), 0)
@@ -413,8 +417,10 @@ class PixelTests(unittest.TestCase):
                 a, _ = host.packets(theme, False, 4, version=version)
                 self.assertLess(a[3], count)
                 self.assertEqual(a[3], scene_id(theme, version))
-            self.assertEqual(host.packets('jade-horse', False, 4, version=version)[0][3], 2)
-            self.assertEqual(host.packets('retro-82', False, 4, version=version)[0][3], 5)
+            self.assertEqual(host.packets('jade-horse', False, 4, version=version)[0][3], 14 if version == 3 else 2)
+            self.assertEqual(host.packets('retro-82', False, 4, version=version)[0][3], 15 if version == 3 else 5)
+            for theme, slot in (('gruvbox', 9), ('solitude', 0), ('catppuccin', 0)):
+                self.assertEqual(host.packets(theme, False, 4, version=version)[0][3], slot)
         device.reply = bytes([2, 0xE2]) + b'PX12' + bytes([99, 0, 14]) + bytes(23)
         with patch.object(host, 'request', return_value=device.reply):
             with self.assertRaises(RuntimeError):

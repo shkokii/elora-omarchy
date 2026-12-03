@@ -1,7 +1,7 @@
 {
-  "protocol_version": 3,
-  "scene_count": 16,
-  "animated_scenes": 14,
+  "protocol_version": 4,
+  "scene_count": 18,
+  "animated_scenes": 16,
   "static_scenes": 2,
   "quantitative_hardware_latency_validated": false,
   "deployment_status": "not tracked in build metadata",
@@ -10,16 +10,16 @@
   "firmware_budget_bytes": 1800000,
   "builds": {
     "elora_pixel_display": {
-      "flash_bytes": 680256,
-      "free_after_eeprom_bytes": 1408704,
-      "uf2_file_bytes": 1360896,
-      "sha256": "b242570df41f2cd4e11e9240cfc17b474409efda1b96bcb6e3b1fc5fa8626dc6"
+      "flash_bytes": 819136,
+      "free_after_eeprom_bytes": 1269824,
+      "uf2_file_bytes": 1638400,
+      "sha256": "36eff3dfcdcc5513d18acd8a566749b6e4a5f3b1e6ada84e4d7b179331118fa2"
     },
     "elora_pixel_encoder_rev2": {
       "flash_bytes": 83508,
       "free_after_eeprom_bytes": 2005452,
       "uf2_file_bytes": 167424,
-      "sha256": "faeda988d8ed7437202cd5fa39559a0df78eb2cf6e51142b73a002761b052047"
+      "sha256": "332ed21b05442ade9d130fe2d06495e893b69b4fe88aa5090f109859ea81f054"
     }
   }
 }
