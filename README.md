@@ -24,9 +24,9 @@
 | --- | --- | --- | --- |
 | ![Gruvbox flower basket animation](build/pixel-candidate/previews/gruvbox.gif) | ![Solitude mountaineer animation](build/pixel-candidate/previews/solitude.gif) | ![Catppuccin Totoro animation](build/pixel-candidate/previews/catppuccin.gif) | ![Catppuccin Latte Totoro animation](build/pixel-candidate/previews/catppuccin-latte.gif) |
 
-| Nord · Black Moon & orbital rings | Starship · Starbase liftoff | Miasma · crowned specter & mist |
+| Nord · Black Moon & orbital rings | Starship · Starbase liftoff | Miasma · marsh lantern & mist |
 | --- | --- | --- |
-| ![Nord Black Moon animation](build/pixel-candidate/previews/nord.gif) | ![Starship liftoff animation](build/pixel-candidate/previews/starship.gif) | ![Miasma specter animation](build/pixel-candidate/previews/miasma.gif) |
+| ![Nord Black Moon animation](build/pixel-candidate/previews/nord.gif) | ![Starship liftoff animation](build/pixel-candidate/previews/starship.gif) | ![Miasma marsh lantern animation](build/pixel-candidate/previews/miasma.gif) |
 
 | Theme | LED color | Animation |
 | --- | --- | --- |
@@ -39,7 +39,7 @@
 | Solitude | `#3f3f3f` | Mountaineer |
 | Nord | `#00203f` | Black Moon |
 | Starship | `#3f1e00` | Starship liftoff |
-| Miasma | `#203f00` | Crowned specter |
+| Miasma | `#203f00` | Marsh lantern |
 | Matte Black | `#3f1e00` | Ship at sea |
 | Kanagawa | `#3f3f00` | Great Wave |
 | Jade Horse | `#003f00` | Jade horse |
