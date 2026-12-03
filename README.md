@@ -14,11 +14,11 @@
 | --- | --- | --- |
 | ![Everforest scene](build/pixel-candidate/previews/everforest.gif) | ![Tokyo Night scene](build/pixel-candidate/previews/tokyo-night.gif) | ![Ristretto scene](build/pixel-candidate/previews/ristretto.gif) |
 
-### Ship at sea and the Great Wave
+### Ship at sea, Great Wave, Jade Horse, and Retro-82
 
-| Matte Black · amber ship at dark sea | Kanagawa · Great Wave & Mt. Fuji |
-| --- | --- |
-| ![Matte Black ship animation](build/pixel-candidate/previews/matte-black.gif) | ![Kanagawa Great Wave animation](build/pixel-candidate/previews/kanagawa.gif) |
+| Matte Black · amber ship at dark sea | Kanagawa · Great Wave & Mt. Fuji | Jade Horse · galloping jade horse | Retro-82 · spinning vinyl |
+| --- | --- | --- | --- |
+| ![Matte Black ship animation](build/pixel-candidate/previews/matte-black.gif) | ![Kanagawa Great Wave animation](build/pixel-candidate/previews/kanagawa.gif) | ![Jade Horse gallop animation](build/pixel-candidate/previews/jade-horse.gif) | ![Retro-82 vinyl animation](build/pixel-candidate/previews/retro-82.gif) |
 
 | Theme | LED color | Animation |
 | --- | --- | --- |
@@ -29,6 +29,8 @@
 | Gruvbox | `#003f00` | Campfire |
 | Matte Black | `#3f1e00` | Ship at sea |
 | Kanagawa | `#3f3f00` | Great Wave |
+| Jade Horse | `#003f00` | Jade horse |
+| Retro-82 | `#3f1e00` | Vinyl turntable |
 
 Full theme → color → animation list: [docs/pixel-scenes.md](docs/pixel-scenes.md#theme-lighting).
 
