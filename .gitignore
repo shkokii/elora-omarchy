@@ -13,3 +13,7 @@ __pycache__/
 /build/elora_omarchy_encoder_rev2.uf2
 
 .DS_Store
+
+# Personal Vial layout backups. Not part of the project.
+*.vil
+/backup/

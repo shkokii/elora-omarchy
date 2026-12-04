@@ -5,10 +5,9 @@ copy-paste AI prompts, see the [README](../README.md).
 
 ## Guidance for AI assistants
 
-- Prefer installing under `~/.local/share/elora-omarchy-customization`. If that
+- Prefer installing under `~/.local/share/elora-omarchy`. If that
   directory already exists, inspect it and preserve user changes.
-- The GitHub repo may be private. Use the machine's existing `gh`/Git
-  credentials; never ask the user to paste a token.
+- Never ask the user to paste a GitHub token.
 - Inspect existing Omarchy hooks before installing. Do not replace a non-project
   hook without asking.
 - Preserve an existing `host/pixel_settings.json`. For a new install, copy
@@ -32,8 +31,8 @@ copy-paste AI prompts, see the [README](../README.md).
 ### Install
 
 ```bash
-PROJECT="$HOME/.local/share/elora-omarchy-customization"
-git clone https://github.com/AndrijaSkontra/elora-omarchy-customization.git "$PROJECT"
+PROJECT="$HOME/.local/share/elora-omarchy"
+git clone https://github.com/AndrijaSkontra/elora-omarchy.git "$PROJECT"
 cd "$PROJECT"
 
 python3 -m venv .venv

@@ -76,13 +76,12 @@ Full theme → color → animation list: [docs/pixel-scenes.md](docs/pixel-scene
 
 ## AI-assisted installation
 
-Paste a prompt into your coding agent. Repo may be private — use `gh` locally.
-Never paste a GitHub token.
+Paste a prompt into your coding agent. Never paste a GitHub token.
 
 ### 1. Install host theme sync
 
 ```text
-Install https://github.com/AndrijaSkontra/elora-omarchy-customization
+Install https://github.com/AndrijaSkontra/elora-omarchy
 Read README + docs/installation.md and follow host-sync setup.
 Do not flash or change Vial unless I ask.
 ```
@@ -115,8 +114,8 @@ For requirements, hook setup, settings, firmware build, and tests, see
 Quick apply after install:
 
 ```bash
-"$HOME/.local/share/elora-omarchy-customization/.venv/bin/python" \
-  "$HOME/.local/share/elora-omarchy-customization/host/apply_theme.py"
+"$HOME/.local/share/elora-omarchy/.venv/bin/python" \
+  "$HOME/.local/share/elora-omarchy/host/apply_theme.py"
 ```
 
 ## Licenses
