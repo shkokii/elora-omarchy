@@ -1,0 +1,30 @@
+This repository is not covered by a single license.
+
+Artwork — CC BY-NC-SA 4.0
+-------------------------
+
+The original pixel artwork is licensed under the Creative Commons
+Attribution-NonCommercial-ShareAlike 4.0 International License
+(CC BY-NC-SA 4.0).
+
+https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+That covers:
+
+- tools/pixel_frames/*.png
+- build/pixel-candidate/previews/
+- build/previews/
+
+You must give credit. You may not use this artwork for commercial
+purposes. If you share it or an adaptation, you must use the same license.
+The full legal text is in LICENSES/CC-BY-NC-SA-4.0.txt.
+
+Firmware and other files
+------------------------
+
+Files that already declare SPDX-License-Identifier: GPL-2.0-or-later stay
+under the GNU General Public License, version 2 or later. That includes the
+QMK keymap and the artwork arrays baked into the firmware. Those licenses
+are unchanged.
+
+Files with no license notice are left as they were.

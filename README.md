@@ -119,6 +119,14 @@ Quick apply after install:
   "$HOME/.local/share/elora-omarchy-customization/host/apply_theme.py"
 ```
 
+## Licenses
+
+Pixel artwork (`tools/pixel_frames/*.png` and the preview images under
+`build/pixel-candidate/previews/` and `build/previews/`) is
+[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+Firmware files that already say GPL-2.0-or-later stay under that license.
+See [LICENSE](LICENSE).
+
 ## More docs
 
 - [Installation, flashing, and build](docs/installation.md)
