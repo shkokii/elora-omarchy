@@ -1,4 +1,4 @@
-"""Original 68x86 indexed pixel illustrations, rendered OFFLINE with Pillow.
+"""Full-screen 68×120 indexed illustrations, rendered offline with Pillow.
 
 Pixels are semantic palette indices, not fixed theme RGB values. All animation
 is baked into flash; none of this geometry executes on the keyboard.
@@ -7,9 +7,12 @@ import math
 from functools import cache
 from pathlib import Path
 from PIL import Image, ImageDraw
+from pixel_frames.backdrops import (BG, INK, FAR, MID, FG, HI, SHADE, ACC, LIT,
+                                    CYAN, GREEN, WARM, GOLD, PINK, IVORY, DEEP,
+                                    portrait_frame)
 
-WIDTH, HEIGHT, FRAMES, FRAME_MS = 68, 86, 60, 140
-BG, INK, FAR, MID, FG, HI, SHADE, ACC, LIT, CYAN, GREEN, WARM, GOLD, PINK, IVORY, DEEP = range(16)
+WIDTH, HEIGHT, FRAMES, FRAME_MS = 68, 120, 60, 140
+COMPOSITION_HEIGHT = 86
 
 
 def wave(f, period=60, phase=0):
@@ -195,20 +198,19 @@ def city(d, f):
 
 def matrix(d, f):
     for col in range(9):
-        head = (f * 3 + col * 17) % 90
+        x = col * 8
+        head = f * 3 + col * 17
         for tail in range(9):
-            y = head - tail * 8
-            if not 0 <= y < 82:
-                continue
-            x = col * 8
             c = IVORY if tail == 0 else GREEN if tail < 4 else SHADE if tail < 7 else FAR
             code = (col * 7 + tail * 3 + f) % 5
-            d.line((x + 1, y, x + 4, y), fill=c)
-            d.line((x + 3, y, x + 3, y + 5), fill=c)
-            if code & 1:
-                d.line((x, y + 4, x + 5, y + 4), fill=c)
-            if code & 2:
-                d.line((x + 1, y + 1, x + 1, y + 5), fill=c)
+            # Repeat the falling streams into the taller canvas at the original speed.
+            for y in range((head - tail * 8 + 5) % 90 - 5, HEIGHT, 90):
+                d.line((x + 1, y, x + 4, y), fill=c)
+                d.line((x + 3, y, x + 3, y + 5), fill=c)
+                if code & 1:
+                    d.line((x, y + 4, x + 5, y + 4), fill=c)
+                if code & 2:
+                    d.line((x + 1, y + 1, x + 1, y + 5), fill=c)
 
 
 def eye(d, f):
@@ -315,22 +317,25 @@ DRAW = {fn.__name__: fn for fn in (aurora, panda, forest, city, matrix, eye, mot
 FRAME_STRIPS = frozenset({'ship', 'great_wave', 'jade_horse', 'vinyl',
                          'flower_basket', 'mountaineer', 'totoro',
                          'black_moon', 'liftoff', 'marsh_lantern', 'totoro_light'})
+FULL_CANVAS = frozenset({'matrix', 'lumon', 'black'})
 
 
 @cache
 def frame_strip(scene):
     path = Path(__file__).with_name('pixel_frames') / f'{scene}.png'
     with Image.open(path) as image:
-        if image.mode != 'P' or image.size != (WIDTH, HEIGHT * FRAMES):
-            raise ValueError(f'Expected an indexed {WIDTH}×{HEIGHT * FRAMES} frame strip: {path}')
-        return image.copy()
+        if image.mode != 'P' or image.size != (WIDTH, COMPOSITION_HEIGHT * FRAMES):
+            raise ValueError(f'Expected an indexed {WIDTH}×{COMPOSITION_HEIGHT * FRAMES} frame strip: {path}')
+        return Image.frombytes('L', image.size, image.tobytes())
 
 
 def render(scene, frame):
     frame %= FRAMES
     if scene in FRAME_STRIPS:
-        top = frame * HEIGHT
-        return frame_strip(scene).crop((0, top, WIDTH, top + HEIGHT))
-    image = Image.new('L', (WIDTH, HEIGHT), BG)
-    DRAW[scene](ImageDraw.Draw(image), frame)
-    return image
+        top = frame * COMPOSITION_HEIGHT
+        image = frame_strip(scene).crop((0, top, WIDTH, top + COMPOSITION_HEIGHT))
+    else:
+        height = HEIGHT if scene in FULL_CANVAS else COMPOSITION_HEIGHT
+        image = Image.new('L', (WIDTH, height), BG)
+        DRAW[scene](ImageDraw.Draw(image), frame)
+    return image if image.height == HEIGHT else portrait_frame(scene, image, HEIGHT)

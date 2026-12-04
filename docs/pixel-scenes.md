@@ -9,41 +9,44 @@ input-latency certification on every board/setup.
 
 ## Artwork and storage
 
-Twenty-two original 68×86, 16-role pixel illustrations are scaled 2× to the 135×172
-playfield (the last source column is clipped by one physical pixel). Twenty have
+Twenty-two 68×120, 16-role pixel illustrations are scaled 2× to fill the
+135×240 TFT (the last source column is clipped by one physical pixel). Twenty have
 60 frames at a target 140 ms interval, a nominal 8.4-second loop. The two
-text-only scenes store **one frame each** and intentionally remain still. Pixel art is
-drawn offline using Pillow, never calculated on the RP2040.
+text-only scenes are centered on the full canvas and store **one frame each**.
+Pixel art is drawn offline using Pillow.
 
 | Shared animation | Themes | Asset bytes |
 | --- | --- | ---: |
-| Aurora, stars, mountains | Ethereal, Rose Pine | 33,953 |
-| Black Moon and orbital rings | Nord | 22,549 |
-| Starbase liftoff | Starship | 44,034 |
-| Totoro and soot sprites | Catppuccin | 34,372 |
-| Totoro (light) | Catppuccin Latte | 32,012 |
-| Summit climber | Solitude | 88,881 |
-| Great Wave and Mt. Fuji | Kanagawa | 99,275 |
-| Breathing/blinking panda, bamboo | Osaka Jade | 49,189 |
-| Galloping horse | Jade Horse | 58,874 |
-| Swaying trees and falling leaves | Everforest | 45,799 |
-| Marsh lantern and mist | Miasma | 71,354 |
-| Rainy neon street, passing car | Tokyo Night | 36,055 |
-| Faster digital rain and changing glyphs | Hackerman | 34,763 |
-| Spinning vinyl turntable | Retro-82 | 62,892 |
-| Looking/blinking eye | Last Horizon | 24,301 |
-| Moth and moon | Lupine | 19,617 |
-| Amber ship at sea | Matte Black | 49,405 |
-| Wildflower basket | Gruvbox | 30,217 |
-| Steaming coffee mug, crema | Ristretto | 22,736 |
-| Sun and drifting clouds | Flexoki Light, White | 19,264 |
-| LUMON text only | Lumon | 343 |
-| White BLACK text on pure black | Vantablack | 298 |
-| **Total** | **24 supported names** | **880,183** |
+| Aurora, stars, mountains | Ethereal, Rose Pine | 38,221 |
+| Black Moon and orbital rings | Nord | 26,923 |
+| Starbase liftoff | Starship | 50,121 |
+| Totoro and soot sprites | Catppuccin | 38,553 |
+| Totoro (light) | Catppuccin Latte | 36,193 |
+| Summit climber | Solitude | 93,566 |
+| Great Wave and Mt. Fuji | Kanagawa | 106,374 |
+| Breathing/blinking panda, bamboo | Osaka Jade | 53,628 |
+| Galloping horse | Jade Horse | 63,142 |
+| Swaying trees and falling leaves | Everforest | 50,282 |
+| Marsh lantern and mist | Miasma | 75,678 |
+| Rainy neon street, passing car | Tokyo Night | 40,286 |
+| Faster digital rain and changing glyphs | Hackerman | 22,893 |
+| Spinning vinyl turntable | Retro-82 | 67,094 |
+| Looking/blinking eye | Last Horizon | 28,381 |
+| Moth and moon | Lupine | 23,975 |
+| Amber ship at sea | Matte Black | 55,193 |
+| Wildflower basket | Gruvbox | 34,468 |
+| Steaming coffee mug, crema | Ristretto | 27,015 |
+| Sun and drifting clouds | Flexoki Light, White | 23,532 |
+| LUMON text only | Lumon | 411 |
+| White BLACK text on pure black | Vantablack | 366 |
+| **Total** | **24 supported names** | **956,295** |
 
-The theme-specific preview artwork uses indexed frame strips in `tools/pixel_frames/`,
-with one 68×86 frame after another in vertical order. Their pixel indices follow
-the same live theme palette as the drawn scenes.
+The indexed frame strips in `tools/pixel_frames/` store the original 68×86
+compositions. `tools/pixel_frames/backdrops.py` adds scene-specific skies,
+foregrounds and other background extensions at bake time around both strip
+artwork and drawn scenes, keeping their subjects at the original scale.
+Digital rain and the text scenes are drawn directly on the full canvas. All
+artwork uses the same live theme palette.
 
 Flexoki Light and White share the cloud/sun artwork with their own theme
 palettes. Ethereal and Rose Pine share aurora.
@@ -83,21 +86,17 @@ themes retain their accents until explicitly mapped. Ristretto uses redder orang
 `#ff4000`: its earlier `#ff7900` still looked too yellow on the physical LEDs.
 The legacy host also consumes these overrides for its primary accent.
 
-**Global PX12 LED brightness is now 25%:** `LED_BRIGHTNESS_PERCENT = 25` scales
-every channel once from its original target, including neutral and future stock
-themes. This is additional to existing Vial brightness, which is not changed.
-Repeated syncs do not keep halving the output. Values below are the **base
-targets before dimming**; e.g. Ristretto sends `#3f1000`, Everforest `#003f00`,
-Tokyo Night `#3f1018`, and Solitude `#3f3f3f`. This does not dim the TFT or change
-animation approval. The prior 50% channel scale did not change QMK's Vial brightness
-setting; this more substantial host-side scale is intended to make the reduction
-obvious while preserving that setting.
-The old E1 HSV path is unchanged by this PX12 brightness scale.
+The host sends theme LEDs at **25% of the base RGB target**. The PX12 firmware
+uses a quarter of that output and applies the Vial brightness setting. On a theme
+change, a 1.5-second ripple reveals the new color from the split toward the
+outer edges, leaving each LED at its dimmed solid color. Resending the same
+theme or changing display playback does not restart the effect. This applies
+to the keyboard LEDs; the TFT palette and legacy E1 lighting are unaffected.
 
 ### Theme lighting
 
-The table shows base LED targets before the current 25% PX12 host-side brightness
-scale. The README highlights representative values after dimming.
+The table shows base LED targets before dimming. The README shows representative
+steady values after theme dimming, before applying the Vial brightness setting.
 
 | LED target | Themes |
 | --- | --- |
@@ -117,13 +116,12 @@ scale. The README highlights representative values after dimming.
 | Hot pink `#ff0040` | Last Horizon |
 | Neutral `#8d8d8d` / `#6e6e6e` | Vantablack / White |
 
-This change is host-only: no UF2 rebuild or reflash. PX12 artwork keeps the
-original theme palette, including Vantablack's pure black/white display roles.
-Vial's uniform brightness is preserved; there is no PX12 HSV round-trip or CIE
-brightness curve. Colors are applied on **both halves**, not
-only the USB half. The RGB setting is not written into EEPROM. Screen/LED
-hardware spectra and calibration can still make identical RGB values look
-different; the digital pipeline cannot guarantee a perceptual match.
+PX12 artwork keeps the original theme palette, including Vantablack's pure
+black/white display roles. The ripple scales each RGB channel
+uniformly, preserving the selected color. The RGB setting is not written into
+EEPROM. Screen/LED hardware spectra and calibration can still make identical
+RGB values look different; the digital pipeline cannot guarantee a perceptual
+match.
 
 The old firmware's missing Osaka palette triggered silent fallback colors;
 its fixed RGB565 artwork could not follow live palette changes, and RGB
@@ -140,9 +138,10 @@ Osaka palette instead of silently choosing defaults.
 - Unchanged rows are skipped; the second physical copy can reuse decoded pixels.
 - No full-frame flush, procedural artwork, second framebuffer or catch-up burst.
 - Failed sends retry the same row; theme changes cancel stale work immediately.
-- The centered up arrow below the artwork is outlined in white with Caps Lock
-  off and solid white with Caps Lock on. It is repainted only on state/theme
-  changes.
+- Caps Lock off leaves the entire display to the artwork. Caps Lock on dims
+  the scene to one-quarter intensity and draws a centered white **⇧**. The
+  animation continues under the overlay. Toggling Caps Lock repaints the
+  current frame row by row without restarting the animation.
 - Millisecond-resolution maximum display-task duration and housekeeping-loop
   gaps are exposed by `--status` **when USB is on the display half**. The loop
   gap includes other QMK work; this is not an isolated matrix-scan benchmark.
@@ -167,19 +166,18 @@ forest and cloud scenes for these themes. Use the updated host with v5.
 
 The palette is sent in two acknowledged reports with matching scene/sequence
 IDs; only the second report commits the complete palette, dimmed LED target and
-animation flag. The shared split scene is 40 bytes and the new keymap sets
-`RPC_M2S_BUFFER_SIZE=48`. **Both halves must use this new build together.**
-Do not mix PX12 and legacy halves. Palette changes are atomic at commit, rather
-than displaying half an old and half a new palette.
+animation flag. The shared split scene is 40 bytes and the keymap sets
+`RPC_M2S_BUFFER_SIZE=48`. Keep the PX12 revision matched across halves.
+Palette changes are atomic at commit.
 
 ## Build, files and validation
 
 The isolated userspace keymap `omarchy_pixel` links to `firmware/pixel_keymap/`.
 Common Vial layout/config/LED wiring are reused; legacy keymap sources and UF2s
-are retained. Flash both halves as a matched set; do not mix protocols. Left first,
-then right, with USB connected to the half being flashed and double-tap RESET per
-the keyboard's bootloader documentation. Back up and re-import your Vial layout
-afterward if the firmware update resets EEPROM.
+are retained. From the v5 center-out lighting build, only the display half
+needs the full-screen update. For a fresh install, flash the matched set left
+first, then right. Connect USB to the half being flashed and double-tap RESET.
+Back up and re-import your Vial layout if flashing resets EEPROM.
 
 ```bash
 PROJECT_DIR="$(pwd)"

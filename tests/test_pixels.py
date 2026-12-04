@@ -109,6 +109,24 @@ def expected_row(indices, pal):
     return b''.join(bytes(pal)[index * 2:index * 2 + 2] * 2 for index in indices)[:270]
 
 
+def expected_frame(theme, frame, caps=False):
+    indices = render(THEMES[theme], frame).tobytes()
+    colors = [rgb565(color) for color in theme_palette(theme)]
+    if caps:
+        colors = [((c >> 13) << 11) | (((c >> 7) & 15) << 5) | ((c & 31) // 4) for c in colors]
+    palette = struct.pack('>16H', *colors)
+    rows = []
+    for y in range(HEIGHT * 2):
+        start = (y // 2) * WIDTH
+        row = expected_row(indices[start:start + WIDTH], palette)
+        if caps and 96 <= y < 144:
+            dy = y - 96
+            half_width = dy * 34 // 23 if dy < 24 else 17
+            row = row[:(67 - half_width) * 2] + b'\xff\xff' * (2 * half_width + 1) + row[(68 + half_width) * 2:]
+        rows.append(row)
+    return b''.join(rows)
+
+
 class PixelTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -154,7 +172,9 @@ class PixelTests(unittest.TestCase):
             pal = native_palette(theme)
             frames = set()
             for f in range(FRAMES):
-                data = render(name, f).tobytes()
+                image = render(name, f)
+                self.assertEqual(image.size, (68, 120), name)
+                data = image.tobytes()
                 frames.add(data)
                 for y in range(HEIGHT):
                     self.assertTrue(self.h.lib.decode(asset, f, y, pal, out))
@@ -167,14 +187,11 @@ class PixelTests(unittest.TestCase):
         self.assertFalse(self.h.lib.malformed())
 
     def test_initial_frame_for_every_theme_and_static_preview(self):
-        for theme, name in THEMES.items():
+        for theme in THEMES:
             self.h.choose(theme, animated=False)
             for _ in range(260):
                 self.tick(1000)
-            data = render(name, 0).tobytes()
-            pal = native_palette(theme)
-            expected = b''.join(expected_row(data[y * WIDTH:(y + 1) * WIDTH], pal) * 2 for y in range(HEIGHT))
-            self.assertEqual(self.h.image()[4 * 270:176 * 270], expected, theme)
+            self.assertEqual(self.h.image(), expected_frame(theme, 0), theme)
             self.tick(100000)
             self.assertEqual(self.h.lib.transfers(), 0, 'paused preview advanced')
 
@@ -187,7 +204,7 @@ class PixelTests(unittest.TestCase):
                 self.h.lib.fail_send(True)
                 self.tick(500)
                 self.h.lib.fail_send(False)
-                for cycle in range(172 * 62):
+                for cycle in range(HEIGHT * 2 * 62):
                     if cycle in (500, 600):
                         self.h.lib.caps(cycle == 500)
                     self.tick(0xFFFFFF00 + cycle)
@@ -197,38 +214,36 @@ class PixelTests(unittest.TestCase):
                 for cycle in range(300):
                     self.tick(1000000 + cycle * 10000)
 
-    def test_caps_arrow_is_centered_and_fills_only_when_caps_is_on(self):
-        self.h.choose('ristretto', animated=False)
-        states = []
-        for on in (False, True, False):
-            self.h.lib.caps(on)
-            for _ in range(260):
-                self.tick(1000)
-            states.append(struct.unpack('<32400H', self.h.image()))
+    def test_caps_overlay_dims_the_whole_frame_and_animation_continues(self):
+        theme = 'ristretto'
+        self.h.choose(theme, animated=True)
+        self.h.lib.caps(False)
+        for _ in range(260):
+            self.tick(1000)
+        for _ in range(260):
+            self.tick(1000 + FRAME_MS)
+        frame_one = expected_frame(theme, 1)
+        self.assertEqual(self.h.image(), frame_one)
 
-        outline, solid, restored = states
-        top, bottom, middle = 189, 226, 67
-        self.assertEqual(restored, outline)
-        self.assertEqual(solid[:top * 135], outline[:top * 135])
-        self.assertEqual(solid[(bottom + 1) * 135:], outline[(bottom + 1) * 135:])
-        head_widths = [2 * (row * 27 // 18) + 1 for row in range(19)]
-        widths = [0] * (top - 176) + head_widths + [29] * 19 + [0] * (239 - bottom)
-        for y, width in enumerate(widths, start=176):
-            row = solid[y * 135:(y + 1) * 135]
-            margin = (135 - width) // 2
-            self.assertEqual(row, (0,) * margin + (0xFFFF,) * width + (0,) * (135 - width - margin))
-        for y in (top, bottom):
-            self.assertEqual(outline[y * 135 + middle], 0xFFFF)
-        for y in (top + 10, bottom - 5):
-            self.assertEqual(outline[y * 135 + middle], 0)
-            self.assertEqual(solid[y * 135 + middle], 0xFFFF)
-        stem = (bottom - 5) * 135 + middle
-        self.assertEqual(outline[stem + 11:stem + 15], (0xFFFF,) * 4)
-        self.assertEqual(outline[stem + 10], 0)
-        self.assertEqual(outline[(bottom - 3) * 135 + middle], 0xFFFF)
-        head = (top + 10) * 135 + middle
-        self.assertEqual(outline[head + 9:head + 16], (0xFFFF,) * 7)
-        self.assertEqual(outline[head + 8], 0)
+        self.h.lib.caps(True)
+        self.h.lib.fail_send(True)
+        self.tick(1000 + FRAME_MS)
+        self.h.lib.fail_send(False)
+        self.assertEqual(self.h.image(), frame_one)
+        for caps, frame in ((True, 1), (True, 2), (False, 2)):
+            self.h.lib.caps(caps)
+            for _ in range(260):
+                self.tick(1000 + frame * FRAME_MS)
+            self.assertEqual(self.h.image(), expected_frame(theme, frame, caps=caps))
+
+    def test_static_caps_overlay_restores_full_screen(self):
+        for theme in ('lumon', 'vantablack'):
+            self.h.choose(theme, animated=False)
+            for caps in (False, True, False):
+                self.h.lib.caps(caps)
+                for _ in range(260):
+                    self.tick(1000)
+                self.assertEqual(self.h.image(), expected_frame(theme, 0, caps=caps))
 
     def test_protocol_atomic_commit_capabilities_and_invalid_packets(self):
         cap = self.h.receive(bytes([2, 0xE2]))
@@ -257,17 +272,62 @@ class PixelTests(unittest.TestCase):
         self.h.receive(first, length=5)
         self.assertEqual(self.h.lib.active_asset(), SCENES.index('city'))
 
-    def test_rgb_matches_led_target_with_only_uniform_user_brightness(self):
-        for theme in THEMES:
+    def led_output(self, now, level=255):
+        self.tick(now)
+        self.h.lib.brightness(level)
+        self.h.lib.led(0, 37)
+        self.h.lib.led(37, 74)
+        output = (ctypes.c_uint8 * (74 * 3))()
+        self.h.lib.read_rgb(output)
+        return bytes(output)
+
+    def test_rgb_quarters_the_led_target_and_respects_user_brightness(self):
+        for i, theme in enumerate(THEMES):
+            now = i * 6000
+            self.tick(now)
             self.h.choose(theme, False)
             accent = led_color(theme)
             for level in (0, 64, 255):
-                self.h.lib.brightness(level)
-                self.h.lib.led(0, 37)
-                self.h.lib.led(37, 74)
-                output = (ctypes.c_uint8 * (74 * 3))()
-                self.h.lib.read_rgb(output)
-                self.assertEqual(bytes(output), bytes(c * level // 255 for c in accent) * 74)
+                self.assertEqual(self.led_output(now + 1500, level),
+                                 bytes(c * level // 1020 for c in accent) * 74)
+
+    def test_led_ripple_reveals_both_halves_from_the_center_without_restarting(self):
+        start = 0xFFFFFF00
+        self.tick(start)
+        self.h.choose('tokyo-night', False)
+        solid = bytes.fromhex('0f0406')
+        dark = bytes(3)
+
+        def check_keys(elapsed, inner, middle, outer):
+            output = self.led_output(start + elapsed)
+            for index, expected in ((11, inner), (48, inner), (0, middle),
+                                    (37, middle), (18, outer), (55, outer)):
+                self.assertEqual(output[3 * index:3 * index + 3], expected)
+
+        check_keys(0, dark, dark, dark)
+        check_keys(300, solid, dark, dark)
+        check_keys(750, solid, solid, dark)
+        self.h.choose('tokyo-night', True)  # Only the sequence and playback flag changed.
+        check_keys(750, solid, solid, dark)
+        check_keys(1400, solid, solid, bytes.fromhex('090203'))
+        self.assertEqual(self.led_output(start + 1500), solid * 74)
+        self.assertEqual(self.led_output(start + 2000), solid * 74)
+
+    def test_new_theme_received_over_split_starts_the_ripple(self):
+        self.h.choose('ristretto', False)
+        saved = (ctypes.c_uint8 * 40)()
+        self.h.lib.read_scene(saved)
+        self.h.choose('tokyo-night', False)
+        self.h.lib.master(False)
+        self.tick(1000)
+        self.h.lib.sync_receive(saved, 40)
+        self.assertEqual(self.led_output(1000), bytes(74 * 3))
+        revealed = self.led_output(1300)
+        self.assertEqual(revealed[48 * 3:49 * 3], bytes.fromhex('0f0400'))
+        self.assertEqual(revealed[55 * 3:56 * 3], bytes(3))
+        self.h.lib.sync_receive(saved, 40)
+        self.assertEqual(self.led_output(1300), revealed)
+        self.assertEqual(self.led_output(2500), bytes.fromhex('0f0400') * 74)
 
     def test_old_firmware_probe_never_sends_pixel_palette(self):
         class OldDevice:
@@ -412,15 +472,12 @@ class PixelTests(unittest.TestCase):
         self.h.choose('hackerman', animated=True)
         for _ in range(260):
             self.tick(1000)
-        before = self.h.image()[4 * 270:176 * 270]
+        before = self.h.image()
         for _ in range(260):
             self.tick(1000 + FRAME_MS)
-        after = self.h.image()[4 * 270:176 * 270]
+        after = self.h.image()
         self.assertNotEqual(before, after)
-        data = render('matrix', 1).tobytes()
-        pal = native_palette('hackerman')
-        expected = b''.join(expected_row(data[y * WIDTH:(y + 1) * WIDTH], pal) * 2 for y in range(HEIGHT))
-        self.assertEqual(after, expected)
+        self.assertEqual(after, expected_frame('hackerman', 1))
 
     def test_earlier_pixel_firmware_keeps_working_without_legacy_fallback(self):
         class EarlierDevice:
@@ -472,6 +529,7 @@ class PixelTests(unittest.TestCase):
             with patch.object(bake_pixels, 'THEMES', {'hackerman': 'matrix', 'vantablack': 'black'}):
                 bake_pixels.preview(Path(directory))
             with Image.open(Path(directory) / 'hackerman.gif') as gif:
+                self.assertEqual(gif.size, (405, 720))
                 self.assertEqual(gif.n_frames, FRAMES)
                 first = gif.convert('RGB').tobytes()
                 gif.seek(1)

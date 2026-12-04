@@ -3,9 +3,9 @@
 #include <stdint.h>
 
 #define PIXEL_WIDTH 68
-#define PIXEL_HEIGHT 86
+#define PIXEL_HEIGHT 120
 #define PIXEL_OUTPUT_WIDTH 135
-#define PIXEL_OUTPUT_HEIGHT 172
+#define PIXEL_OUTPUT_HEIGHT 240
 #define PIXEL_FRAMES 60
 #define PIXEL_FRAME_MS 140
 #define PIXEL_PALETTE_SIZE 16

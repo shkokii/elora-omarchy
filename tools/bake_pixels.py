@@ -11,6 +11,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'host'))
 from pixel_themes import SCENES, STATIC_SCENES, THEMES, theme_palette
 
+DISPLAY_WIDTH, DISPLAY_HEIGHT = WIDTH * 2 - 1, HEIGHT * 2
+
 
 def bake(name):
     rows, offsets, runs, frames = {}, [0], bytearray(), []
@@ -46,32 +48,38 @@ def preview(directory):
     directory.mkdir(parents=True, exist_ok=True)
     columns = min(6, len(THEMES))
     rows = (len(THEMES) + columns - 1) // columns
-    sheet = Image.new('RGB', (405 * columns, 540 * rows), '#161616')
+    preview_size = (DISPLAY_WIDTH * 3, DISPLAY_HEIGHT * 3)
+    sheet_cell = (preview_size[0], preview_size[1] + 24)
+    overview_cell = (DISPLAY_WIDTH, DISPLAY_HEIGHT + 20)
+    sheet = Image.new('RGB', (sheet_cell[0] * columns, sheet_cell[1] * rows), '#161616')
     pen = ImageDraw.Draw(sheet)
-    overview = [Image.new('RGB', (135 * columns, 192 * rows), '#161616') for _ in range(FRAMES)]
+    overview = [Image.new('RGB', (overview_cell[0] * columns, overview_cell[1] * rows), '#161616')
+                for _ in range(FRAMES)]
     for i, (theme, name) in enumerate(sorted(THEMES.items())):
         pal = theme_palette(theme)
         images = []
         for frame in range(1 if name in STATIC_SCENES else FRAMES):
             im = render(name, frame).convert('P')
             im.putpalette([c for color in pal for c in color] + [0] * (768 - 48))
-            im = im.convert('RGB').resize((136, 172), Image.Resampling.NEAREST).crop((0, 0, 135, 172))
-            images.append(im.resize((405, 516), Image.Resampling.NEAREST))
+            im = im.convert('RGB').resize((WIDTH * 2, DISPLAY_HEIGHT), Image.Resampling.NEAREST)
+            tile = im.crop((0, 0, DISPLAY_WIDTH, DISPLAY_HEIGHT))
+            images.append(tile.resize(preview_size, Image.Resampling.NEAREST))
         images[0].save(directory / f'{theme}.gif', save_all=True, append_images=images[1:], duration=FRAME_MS, loop=0)
-        x, y = (i % columns) * 405, (i // columns) * 540
+        x, y = (i % columns) * sheet_cell[0], (i // columns) * sheet_cell[1]
         kind = 'STILL' if name in STATIC_SCENES else 'ANIMATED'
         pen.text((x + 5, y + 5), f'{theme} / {name} / {kind}', fill='white')
         sheet.paste(images[0], (x, y + 24))
         for frame in range(FRAMES):
-            tile = images[0 if name in STATIC_SCENES else frame].resize((135, 172), Image.Resampling.NEAREST)
-            ox, oy = (i % columns) * 135, (i // columns) * 192
+            tile = images[0 if name in STATIC_SCENES else frame].resize(
+                (DISPLAY_WIDTH, DISPLAY_HEIGHT), Image.Resampling.NEAREST)
+            ox, oy = (i % columns) * overview_cell[0], (i // columns) * overview_cell[1]
             overview[frame].paste(tile, (ox, oy + 20))
             ImageDraw.Draw(overview[frame]).text((ox + 2, oy + 4), theme, fill='white')
         if theme in ('hackerman', 'everforest', 'last-horizon'):
-            poses = Image.new('RGB', (405 * 4, 540), '#161616')
+            poses = Image.new('RGB', (sheet_cell[0] * 4, sheet_cell[1]), '#161616')
             for col, frame in enumerate((0, 10, 20, 25)):
-                poses.paste(images[frame], (col * 405, 24))
-                ImageDraw.Draw(poses).text((col * 405 + 5, 5), f'{theme} / frame {frame}', fill='white')
+                poses.paste(images[frame], (col * sheet_cell[0], 24))
+                ImageDraw.Draw(poses).text((col * sheet_cell[0] + 5, 5), f'{theme} / frame {frame}', fill='white')
             poses.save(directory / f'{theme}-motion.png')
     sheet.save(directory / 'all-themes.png')
     overview[0].save(directory / 'all-themes.gif', save_all=True, append_images=overview[1:],

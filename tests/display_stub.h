@@ -32,6 +32,10 @@ static uint32_t test_now;
 static bool test_caps, test_master, test_fail;
 static unsigned test_pixels, test_transfers, test_rects, test_bad;
 static uint8_t test_brightness = 255, test_rgb[74][3];
+static const struct {
+    struct { uint8_t x; } point[74];
+} g_led_config = {.point = {[0] = {75}, [11] = {101}, [18] = {0},
+                             [37] = {149}, [48] = {123}, [55] = {224}}};
 static uint16_t test_l, test_t, test_r, test_b;
 static const uint8_t font_Retron2000_27[1] = {0}, font_Retron2000_underline_27[1] = {0};
 

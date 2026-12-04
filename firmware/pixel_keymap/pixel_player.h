@@ -31,6 +31,13 @@ static bool pixel_decode_row(const pixel_asset_t *asset, uint16_t id, const uint
     return source_x == PIXEL_WIDTH;
 }
 
+// Recompose the current frame at the new palette/overlay without restarting motion.
+static void pixel_player_repaint(pixel_player_t *p) {
+    memset(p->displayed, 0xFF, sizeof(p->displayed));
+    p->cached = UINT16_MAX;
+    p->row = 0;
+}
+
 // One candidate physical row, at most 68 RLE tokens and one 270-byte transfer.
 // Never loop over unchanged rows or catch up overdue frames in one call.
 static void pixel_player_step(pixel_player_t *p, const pixel_asset_t *asset, const uint16_t *palette,
@@ -38,9 +45,8 @@ static void pixel_player_step(pixel_player_t *p, const pixel_asset_t *asset, con
                               bool (*send)(uint16_t row, const uint16_t *pixels)) {
     if (p->asset != asset) {
         p->asset = asset;
-        memset(p->displayed, 0xFF, sizeof(p->displayed));
-        p->cached = UINT16_MAX;
-        p->row = p->frame = 0;
+        pixel_player_repaint(p);
+        p->frame = 0;
         p->started = now;
     }
     if (p->row == PIXEL_OUTPUT_HEIGHT) {

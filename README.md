@@ -2,6 +2,9 @@
 
 **A tiny animated pixel-art display and theme-reactive RGB lighting for the splitkb Halcyon Elora rev2.** Twenty-two scenes adapt to Omarchy's stock palettes: twenty animate, while Lumon and Vantablack are intentionally still.
 
+Artwork fills the portrait display. While Caps Lock is active, the scene dims
+and a bold white **⇧** appears in the center.
+
 <p align="center">
   <img src="build/pixel-candidate/previews/all-themes.gif" alt="Animated overview of Elora pixel scenes across Omarchy themes" width="900">
 </p>
@@ -30,20 +33,20 @@
 
 | Theme | LED color | Animation |
 | --- | --- | --- |
-| Everforest | `#003f00` | Forest |
-| Tokyo Night | `#3f1018` | City |
-| Ristretto | `#3f1000` | Coffee |
-| Catppuccin | `#00103f` | Totoro |
-| Catppuccin Latte | `#00103f` | Totoro (light) |
-| Gruvbox | `#003f00` | Flower basket |
-| Solitude | `#3f3f3f` | Mountaineer |
-| Nord | `#00203f` | Black Moon |
-| Starship | `#3f1e00` | Starship liftoff |
-| Miasma | `#203f00` | Marsh lantern |
-| Matte Black | `#3f1e00` | Ship at sea |
-| Kanagawa | `#3f3f00` | Great Wave |
-| Jade Horse | `#003f00` | Jade horse |
-| Retro-82 | `#3f1e00` | Vinyl turntable |
+| Everforest | `#000f00` | Forest |
+| Tokyo Night | `#0f0406` | City |
+| Ristretto | `#0f0400` | Coffee |
+| Catppuccin | `#00040f` | Totoro |
+| Catppuccin Latte | `#00040f` | Totoro (light) |
+| Gruvbox | `#000f00` | Flower basket |
+| Solitude | `#0f0f0f` | Mountaineer |
+| Nord | `#00080f` | Black Moon |
+| Starship | `#0f0700` | Starship liftoff |
+| Miasma | `#080f00` | Marsh lantern |
+| Matte Black | `#0f0700` | Ship at sea |
+| Kanagawa | `#0f0f00` | Great Wave |
+| Jade Horse | `#000f00` | Jade horse |
+| Retro-82 | `#0f0700` | Vinyl turntable |
 
 Full theme → color → animation list: [docs/pixel-scenes.md](docs/pixel-scenes.md#theme-lighting).
 
