@@ -94,6 +94,14 @@ bool malformed(void) {
             response = self.receive(data)
             assert response[2] == ack
 
+    def choose_scene(self, name, animated=True):
+        theme = next((t for t, scene in THEMES.items() if scene == name), 'future-stock-theme')
+        if theme == 'future-stock-theme':
+            with patch.object(host, 'load_colors', return_value=load_colors('ethereal')):
+                self.choose(theme, animated)
+        else:
+            self.choose(theme, animated)
+
     def image(self):
         out = (ctypes.c_uint16 * (135 * 240))()
         self.lib.panel(out)
@@ -145,7 +153,7 @@ class PixelTests(unittest.TestCase):
     def test_all_current_stock_themes_and_exact_color_tokens(self):
         installed = {p.parent.name for p in STOCK_THEMES.glob('*/colors.toml')}
         self.assertTrue(installed <= THEMES.keys(), installed - THEMES.keys())
-        self.assertEqual(len(SCENES), 22)
+        self.assertEqual(len(SCENES), 24)
         self.assertEqual(len(ROLES), 16)
         for theme in THEMES:
             colors = load_colors(theme)
@@ -168,7 +176,7 @@ class PixelTests(unittest.TestCase):
     def test_every_frame_row_matches_indexed_artwork(self):
         out = (ctypes.c_uint16 * 135)()
         for asset, name in enumerate(SCENES):
-            theme = next(t for t, scene in THEMES.items() if scene == name)
+            theme = next((t for t, scene in THEMES.items() if scene == name), 'ethereal')
             pal = native_palette(theme)
             frames = set()
             for f in range(FRAMES):
@@ -199,8 +207,7 @@ class PixelTests(unittest.TestCase):
         for master in (False, True):
             self.h.lib.master(master)
             for name in SCENES:
-                theme = next(t for t, scene in THEMES.items() if scene == name)
-                self.h.choose(theme)
+                self.h.choose_scene(name)
                 self.h.lib.fail_send(True)
                 self.tick(500)
                 self.h.lib.fail_send(False)
@@ -210,7 +217,7 @@ class PixelTests(unittest.TestCase):
                     self.tick(0xFFFFFF00 + cycle)
                     if cycle > 1000:
                         self.assertEqual(self.h.lib.rects(), 0, name)
-                self.h.choose(theme, animated=False)
+                self.h.choose_scene(name, animated=False)
                 for cycle in range(300):
                     self.tick(1000000 + cycle * 10000)
 
@@ -394,6 +401,7 @@ class PixelTests(unittest.TestCase):
                 ({'animations_enabled': True, 'approved_protocol_versions': [3]}, (3,)),
                 ({'animations_enabled': True, 'approved_protocol_versions': [4]}, (4,)),
                 ({'animations_enabled': True, 'approved_protocol_versions': [5]}, (5,)),
+                ({'animations_enabled': True, 'approved_protocol_versions': [6]}, (6,)),
                 ({'animations_enabled': True}, ()),
                 ({'animations_enabled': 'true', 'approved_protocol_versions': [1]}, ()),
                 ({'animations_enabled': True, 'approved_protocol_versions': [True, '2', '3']}, ()),
@@ -404,7 +412,10 @@ class PixelTests(unittest.TestCase):
                         self.assertEqual(host.enabled(version), version in approved)
 
     def test_requested_grouping_text_and_led_override(self):
-        self.assertEqual(THEMES['ethereal'], 'aurora')
+        self.assertEqual(THEMES['ethereal'], 'nebula_rift')
+        self.assertEqual(THEMES['rose-pine'], 'botanical_dawn')
+        self.assertEqual(THEMES['lupine'], 'blossom_branch')
+        self.assertEqual(SCENES[scene_id('future-stock-theme')], 'aurora')
         self.assertEqual(THEMES['catppuccin'], 'totoro')
         self.assertEqual(THEMES['gruvbox'], 'flower_basket')
         self.assertEqual(THEMES['solitude'], 'mountaineer')
@@ -498,7 +509,7 @@ class PixelTests(unittest.TestCase):
                 return self.reply
             def close(self):
                 pass
-        for version, count in ((1, 12), (2, 14), (3, 16), (4, 18)):
+        for version, count in ((1, 12), (2, 14), (3, 16), (4, 18), (5, 22)):
             device = EarlierDevice(version, count)
             with patch.object(host, 'open_device', return_value=device):
                 self.assertEqual(host.try_apply('ristretto'), 0)
@@ -512,9 +523,11 @@ class PixelTests(unittest.TestCase):
                 self.assertEqual(a[3], scene_id(theme, version))
             self.assertEqual(host.packets('jade-horse', False, 4, version=version)[0][3], 14 if version >= 3 else 2)
             self.assertEqual(host.packets('retro-82', False, 4, version=version)[0][3], 15 if version >= 3 else 5)
-            expected_slots = {'gruvbox': 9, 'solitude': 16 if version == 4 else 0,
-                              'catppuccin': 17 if version == 4 else 0, 'nord': 0, 'starship': 0,
-                              'miasma': 3, 'catppuccin-latte': 11}
+            expected_slots = {'gruvbox': 9, 'solitude': 16 if version >= 4 else 0,
+                              'catppuccin': 17 if version >= 4 else 0, 'nord': 18 if version >= 5 else 0,
+                              'starship': 19 if version >= 5 else 0, 'miasma': 20 if version >= 5 else 3,
+                              'catppuccin-latte': 21 if version >= 5 else 11,
+                              'rose-pine': 0, 'ethereal': 0, 'lupine': 7}
             for theme, slot in expected_slots.items():
                 self.assertEqual(host.packets(theme, False, 4, version=version)[0][3], slot)
         device.reply = bytes([2, 0xE2]) + b'PX12' + bytes([99, 0, 14]) + bytes(23)

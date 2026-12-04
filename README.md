@@ -1,6 +1,6 @@
 # Elora × Omarchy
 
-**A tiny animated pixel-art display and theme-reactive RGB lighting for the splitkb Halcyon Elora rev2.** Twenty-two scenes adapt to Omarchy's stock palettes: twenty animate, while Lumon and Vantablack are intentionally still.
+**A tiny animated pixel-art display and theme-reactive RGB lighting for the splitkb Halcyon Elora rev2.** Twenty-four scenes adapt to Omarchy's stock palettes: twenty-two animate, while Lumon and Vantablack are intentionally still.
 
 Artwork fills the portrait display. While Caps Lock is active, the scene dims
 and a bold white **⇧** appears in the center.
@@ -56,6 +56,15 @@ and a bold white **⇧** appears in the center.
 | Retro-82 | `#0f0700` | Vinyl turntable |
 
 Full theme → color → animation list: [docs/pixel-scenes.md](docs/pixel-scenes.md#theme-lighting).
+
+### Proposed animations
+
+| Theme | Concept |
+| --- | --- |
+| Lumon | **The Severed Floor.** A tiny floor indicator ticks downward. Elevator doors slide open onto a long, empty corridor with the `LUMON` wordmark at its vanishing point. Hold on the corridor, then close the doors to loop. |
+| Vantablack | **Light slit.** A thin white slit opens in the center of a pure black screen, revealing `BLACK` one slice at a time. Hold the word in the dark, then let the slit close back to black. |
+
+These are concepts for a future build. Both current scenes remain static.
 
 ## What it does
 

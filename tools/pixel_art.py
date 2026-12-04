@@ -242,25 +242,6 @@ def eye(d, f):
     d.line((12, 21, 26, 17, 42, 18, 56, 24), fill=ACC, width=2)
 
 
-def moth(d, f):
-    oval(d, (15, 7, 53, 45), FAR)
-    oval(d, (23, 12, 47, 36), IVORY)
-    oval(d, (26, 16, 32, 22), FG)
-    oval(d, (36, 25, 41, 30), FG)
-    for x, y in ((7, 10), (58, 16), (10, 39), (56, 45), (48, 5)):
-        d.point((x, y), fill=FG if (f + x) % 20 < 12 else MID)
-    x, y = round(34 + wave(f) * 18), round(51 + wave(f, 30) * 6)
-    flap = 3 + round((wave(f, 10) + 1) * 3)
-    d.polygon([(x, y), (x - flap, y - 8), (x - flap - 3, y - 3), (x - 3, y + 7), (x, y + 3)], fill=PINK)
-    d.polygon([(x, y), (x + flap, y - 8), (x + flap + 3, y - 3), (x + 3, y + 7), (x, y + 3)], fill=LIT)
-    d.line((x, y - 3, x, y + 5), fill=INK, width=2)
-    d.line((x, y - 3, x - 3, y - 6), fill=FG)
-    d.line((x, y - 3, x + 3, y - 6), fill=FG)
-    for bx in range(3, 68, 11):
-        d.line((bx, 85, bx + 1, 73), fill=SHADE)
-        leaf(d, bx, 82, 6, -4, GREEN)
-
-
 def clouds(d, f):
     oval(d, (10, 12, 54, 56), FAR)
     oval(d, (18, 20, 46, 48), GOLD)
@@ -312,11 +293,12 @@ def black(d, f):
     pixel_text(d, 'BLACK')
 
 
-DRAW = {fn.__name__: fn for fn in (aurora, panda, forest, city, matrix, eye, moth,
+DRAW = {fn.__name__: fn for fn in (aurora, panda, forest, city, matrix, eye,
                                   coffee, clouds, lumon, black)}
 FRAME_STRIPS = frozenset({'ship', 'great_wave', 'jade_horse', 'vinyl',
                          'flower_basket', 'mountaineer', 'totoro',
-                         'black_moon', 'liftoff', 'marsh_lantern', 'totoro_light'})
+                         'black_moon', 'liftoff', 'marsh_lantern', 'totoro_light',
+                         'blossom_branch', 'botanical_dawn', 'nebula_rift'})
 FULL_CANVAS = frozenset({'matrix', 'lumon', 'black'})
 
 
@@ -324,16 +306,19 @@ FULL_CANVAS = frozenset({'matrix', 'lumon', 'black'})
 def frame_strip(scene):
     path = Path(__file__).with_name('pixel_frames') / f'{scene}.png'
     with Image.open(path) as image:
-        if image.mode != 'P' or image.size != (WIDTH, COMPOSITION_HEIGHT * FRAMES):
-            raise ValueError(f'Expected an indexed {WIDTH}×{COMPOSITION_HEIGHT * FRAMES} frame strip: {path}')
+        if (image.mode != 'P' or image.width != WIDTH
+                or image.height not in (COMPOSITION_HEIGHT * FRAMES, HEIGHT * FRAMES)):
+            raise ValueError(f'Expected {FRAMES} indexed {WIDTH}×{COMPOSITION_HEIGHT} or {WIDTH}×{HEIGHT} frames: {path}')
         return Image.frombytes('L', image.size, image.tobytes())
 
 
 def render(scene, frame):
     frame %= FRAMES
     if scene in FRAME_STRIPS:
-        top = frame * COMPOSITION_HEIGHT
-        image = frame_strip(scene).crop((0, top, WIDTH, top + COMPOSITION_HEIGHT))
+        strip = frame_strip(scene)
+        height = strip.height // FRAMES
+        top = frame * height
+        image = strip.crop((0, top, WIDTH, top + height))
     else:
         height = HEIGHT if scene in FULL_CANVAS else COMPOSITION_HEIGHT
         image = Image.new('L', (WIDTH, height), BG)

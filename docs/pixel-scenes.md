@@ -1,23 +1,25 @@
-# Shared pixel-scene candidate (PX12 version 5)
+# Shared pixel-scene candidate (PX12 version 6)
 
 This is a separate shared-pixel keymap, not an update to the legacy E1 renderer.
-The current candidate is **PX12 v5 with 22 scenes**; keep its two halves paired.
-The host supports PX12 v1 through v5 while retaining a separate E1 fallback. The
+The current candidate is **PX12 v6 with 24 scenes**; keep its two halves paired.
+The host supports PX12 v1 through v6 while retaining a separate E1 fallback. The
 player bounds drawing and transfer work to one physical row per QMK loop, but
 native tests and a successful animation report do not constitute quantitative
 input-latency certification on every board/setup.
 
 ## Artwork and storage
 
-Twenty-two 68×120, 16-role pixel illustrations are scaled 2× to fill the
-135×240 TFT (the last source column is clipped by one physical pixel). Twenty have
+Twenty-four 68×120, 16-role pixel illustrations are scaled 2× to fill the
+135×240 TFT (the last source column is clipped by one physical pixel). Twenty-two have
 60 frames at a target 140 ms interval, a nominal 8.4-second loop. The two
 text-only scenes are centered on the full canvas and store **one frame each**.
 Pixel art is drawn offline using Pillow.
 
 | Shared animation | Themes | Asset bytes |
 | --- | --- | ---: |
-| Aurora, stars, mountains | Ethereal, Rose Pine | 38,221 |
+| Aurora, stars, mountains | Fallback for future stock themes | 38,221 |
+| Botanical dawn | Rose Pine | 93,634 |
+| Cosmic nebula rift | Ethereal | 140,578 |
 | Black Moon and orbital rings | Nord | 26,923 |
 | Starbase liftoff | Starship | 50,121 |
 | Totoro and soot sprites | Catppuccin | 38,553 |
@@ -32,24 +34,24 @@ Pixel art is drawn offline using Pillow.
 | Faster digital rain and changing glyphs | Hackerman | 22,893 |
 | Spinning vinyl turntable | Retro-82 | 67,094 |
 | Looking/blinking eye | Last Horizon | 28,381 |
-| Moth and moon | Lupine | 23,975 |
+| Blossom branch | Lupine | 63,518 |
 | Amber ship at sea | Matte Black | 55,193 |
 | Wildflower basket | Gruvbox | 34,468 |
 | Steaming coffee mug, crema | Ristretto | 27,015 |
 | Sun and drifting clouds | Flexoki Light, White | 23,532 |
 | LUMON text only | Lumon | 411 |
 | White BLACK text on pure black | Vantablack | 366 |
-| **Total** | **24 supported names** | **956,295** |
+| **Total** | **24 supported names** | **1,230,050** |
 
-The indexed frame strips in `tools/pixel_frames/` store the original 68×86
-compositions. `tools/pixel_frames/backdrops.py` adds scene-specific skies,
-foregrounds and other background extensions at bake time around both strip
-artwork and drawn scenes, keeping their subjects at the original scale.
+The indexed frame strips in `tools/pixel_frames/` store either the original
+68×86 compositions or full-screen 68×120 artwork. The shorter scenes get
+scene-specific background extensions at bake time from
+`tools/pixel_frames/backdrops.py`, keeping their subjects at the original scale.
 Digital rain and the text scenes are drawn directly on the full canvas. All
 artwork uses the same live theme palette.
 
 Flexoki Light and White share the cloud/sun artwork with their own theme
-palettes. Ethereal and Rose Pine share aurora.
+palettes.
 
 The installed stock collection changed during this work: it now has **23 valid
 `colors.toml` palettes**, including Jade Horse and Starship. Osaka Jade's stock
@@ -150,7 +152,7 @@ Osaka palette instead of silently choosing defaults.
 
 PX12 uses VIA value **0xE2**, separate from legacy **0xE1**. The host first sends
 a read-only capability query, requiring `PX12` and a supported revision/count
-pair (v1/12, v2/14, v3/16, v4/18 or v5/22). Old E1 firmware is never sent pixel activation packets.
+pair (v1/12, v2/14, v3/16, v4/18, v5/22 or v6/24). Old E1 firmware is never sent pixel activation packets.
 Unknown pixel revisions are rejected explicitly, never silently sent E1 updates.
 `host/apply_theme.py` dispatches to PX12 only after this probe; otherwise its
 legacy behavior/guard is preserved. The v1 adapter retains valid old scene IDs:
@@ -161,8 +163,9 @@ two slots for Jade Horse and Retro-82; v1 and v2 still use their original panda
 and digital-rain slots. Version 4 replaces the campfire with the flower basket
 and adds mountaineer and Totoro slots. Earlier builds keep the campfire for
 Gruvbox and aurora for Solitude and Catppuccin. Version 5 appends four slots
-for Nord, Starship, Miasma and Catppuccin Latte; older builds retain the aurora,
-forest and cloud scenes for these themes. Use the updated host with v5.
+for Nord, Starship, Miasma and Catppuccin Latte. Version 6 replaces Lupine's
+moth scene and adds botanical dawn and cosmic nebula. Older builds still map
+Lupine to the moth and Rose Pine and Ethereal to aurora.
 
 The palette is sent in two acknowledged reports with matching scene/sequence
 IDs; only the second report commits the complete palette, dimmed LED target and
@@ -174,9 +177,8 @@ Palette changes are atomic at commit.
 
 The isolated userspace keymap `omarchy_pixel` links to `firmware/pixel_keymap/`.
 Common Vial layout/config/LED wiring are reused; legacy keymap sources and UF2s
-are retained. From the v5 center-out lighting build, only the display half
-needs the full-screen update. For a fresh install, flash the matched set left
-first, then right. Connect USB to the half being flashed and double-tap RESET.
+are retained. Flash the matched v6 set left first, then right. Connect USB to
+the half being flashed and double-tap RESET.
 Back up and re-import your Vial layout if flashing resets EEPROM.
 
 ```bash
@@ -210,12 +212,12 @@ Flash both halves with the same revision.
 New installs should copy `host/pixel_settings.example.json` to
 `host/pixel_settings.json`; the example starts in static-preview mode. Animation
 approval is version-scoped and should be enabled only after each firmware version
-is tested on the target keyboard. To enable PX12 v5 after testing, set
-`animations_enabled` to `true` and include `5` in `approved_protocol_versions`.
+is tested on the target keyboard. To enable PX12 v6 after testing, set
+`animations_enabled` to `true` and include `6` in `approved_protocol_versions`.
 
 ```bash
 python3 host/apply_theme.py
-python3 host/apply_pixel_theme.py --test starship
+python3 host/apply_pixel_theme.py --test ethereal
 python3 host/apply_pixel_theme.py --status
 ```
 
@@ -227,7 +229,7 @@ both halves. Keep a still-preview recovery available:
 python3 host/apply_pixel_theme.py --still
 ```
 
-After explicit approval following v5 hardware validation, add `5` to
+After explicit approval following v6 hardware validation, add `6` to
 `approved_protocol_versions`, keep `animations_enabled: true`, and reapply the
 current theme. To recover, set the flag to `false` or remove the affected version
 from the approval list before reapplying, so hooks cannot reactivate motion.

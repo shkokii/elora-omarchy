@@ -9,8 +9,8 @@
 #define PIXEL_FRAMES 60
 #define PIXEL_FRAME_MS 140
 #define PIXEL_PALETTE_SIZE 16
-#define PIXEL_SCENE_COUNT 22
-#define PIXEL_PROTOCOL_VERSION 5
+#define PIXEL_SCENE_COUNT 24
+#define PIXEL_PROTOCOL_VERSION 6
 
 typedef struct {
     const uint32_t *offsets;

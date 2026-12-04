@@ -13,7 +13,6 @@ MARGINS = {
     'forest': ((BG, 'ridges', FAR, INK), (BG, 'leaves', INK, FAR)),
     'city': ((BG, 'stars', FAR, SHADE), (INK, 'streaks', SHADE, PINK)),
     'eye': ((BG, 'plain'), (BG, 'plain')),
-    'moth': ((BG, 'stars', FAR, MID), (BG, 'leaves', SHADE, LIT)),
     'coffee': ((BG, 'streaks', FAR, SHADE), (SHADE, 'streaks', INK, ACC)),
     'clouds': ((BG, 'stars', FAR, MID), (SHADE, 'ridges', MID, FAR)),
     'ship': ((BG, 'stars', FAR, SHADE), (DEEP, 'water', INK, SHADE)),

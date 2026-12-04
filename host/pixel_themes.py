@@ -4,18 +4,21 @@ import re
 import tomllib
 
 STOCK_THEMES = Path('/usr/share/omarchy/themes')
-PROTOCOL_VERSION = 5
+PROTOCOL_VERSION = 6
 V2_SCENES = ('aurora', 'great_wave', 'panda', 'forest', 'city', 'matrix', 'eye', 'moth',
              'ship', 'campfire', 'coffee', 'clouds', 'lumon', 'black')
 V3_SCENES = V2_SCENES + ('jade_horse', 'vinyl')
 V4_SCENES = tuple('flower_basket' if name == 'campfire' else name for name in V3_SCENES) + (
     'mountaineer', 'totoro')
-SCENES = V4_SCENES + ('black_moon', 'liftoff', 'marsh_lantern', 'totoro_light')
+V5_SCENES = V4_SCENES + ('black_moon', 'liftoff', 'marsh_lantern', 'totoro_light')
+SCENES = tuple('blossom_branch' if name == 'moth' else name for name in V5_SCENES) + (
+    'botanical_dawn', 'nebula_rift')
 STATIC_SCENES = frozenset({'lumon', 'black'})
 LEGACY_SCENES = ('aurora', 'koi', 'panda', 'fox', 'city', 'matrix', 'sunset', 'moth',
                  'corridor', 'campfire', 'coffee', 'clouds')
-SCENES_BY_VERSION = {1: LEGACY_SCENES, 2: V2_SCENES, 3: V3_SCENES, 4: V4_SCENES,
+SCENES_BY_VERSION = {1: LEGACY_SCENES, 2: V2_SCENES, 3: V3_SCENES, 4: V4_SCENES, 5: V5_SCENES,
                      PROTOCOL_VERSION: SCENES}
+V5_FALLBACKS = {'blossom_branch': 'moth', 'botanical_dawn': 'aurora', 'nebula_rift': 'aurora'}
 V4_FALLBACKS = {'black_moon': 'aurora', 'liftoff': 'aurora', 'marsh_lantern': 'forest',
                 'totoro_light': 'clouds'}
 V3_FALLBACKS = {'flower_basket': 'campfire', 'mountaineer': 'aurora', 'totoro': 'aurora'}
@@ -39,10 +42,10 @@ LED_OVERRIDES = {
     'jade-horse': '#00ff00', 'starship': '#ff7900',
 }
 THEMES = {
-    'nord': 'black_moon', 'catppuccin': 'totoro', 'rose-pine': 'aurora', 'solitude': 'mountaineer',
+    'nord': 'black_moon', 'catppuccin': 'totoro', 'rose-pine': 'botanical_dawn', 'solitude': 'mountaineer',
     'kanagawa': 'great_wave', 'osaka-jade': 'panda', 'everforest': 'forest', 'miasma': 'marsh_lantern',
     'tokyo-night': 'city', 'hackerman': 'matrix', 'retro-82': 'vinyl',
-    'last-horizon': 'eye', 'ethereal': 'aurora', 'lupine': 'moth',
+    'last-horizon': 'eye', 'ethereal': 'nebula_rift', 'lupine': 'blossom_branch',
     'lumon': 'lumon', 'matte-black': 'ship', 'vantablack': 'black',
     'gruvbox': 'flower_basket', 'ristretto': 'coffee', 'catppuccin-latte': 'totoro_light',
     'flexoki-light': 'clouds', 'white': 'clouds',
@@ -127,6 +130,8 @@ def scene_id(theme, version=PROTOCOL_VERSION):
     if scenes is None:
         raise ValueError(f'Unsupported pixel protocol version: {version}')
     name = THEMES.get(theme, 'aurora')
+    if version <= 5:
+        name = V5_FALLBACKS.get(name, name)
     if version <= 4:
         name = V4_FALLBACKS.get(name, name)
     if version <= 3:
