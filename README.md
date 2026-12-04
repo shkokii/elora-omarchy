@@ -5,6 +5,12 @@
 Artwork fills the portrait display. While Caps Lock is active, the scene dims
 and a bold white **⇧** appears in the center.
 
+## Showcase
+
+[![Watch the Elora × Omarchy showcase](docs/caps-lock-showcase2.jpg)](https://github.com/shkokii/elora-omarchy/raw/refs/heads/main/docs/showcase.mp4)
+
+[Watch the showcase video](https://github.com/shkokii/elora-omarchy/raw/refs/heads/main/docs/showcase.mp4)
+
 <p align="center">
   <img src="build/pixel-candidate/previews/all-themes.gif" alt="Animated overview of Elora pixel scenes across Omarchy themes" width="900">
 </p>
