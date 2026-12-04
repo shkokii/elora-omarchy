@@ -13,7 +13,7 @@
       "flash_bytes": 1379328,
       "free_after_eeprom_bytes": 709632,
       "uf2_file_bytes": 2758656,
-      "sha256": "ca1c4f16cf59cb505579f4d89e777130d486caddfcd234ec7d15f85bdfdb328b"
+      "sha256": "368e30b3845de2ff10b264804cf913b86176ad9f94fd51b3bb5eeb054c940489"
     },
     "elora_pixel_encoder_rev2": {
       "flash_bytes": 83788,
