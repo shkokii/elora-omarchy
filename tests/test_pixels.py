@@ -430,8 +430,8 @@ class PixelTests(unittest.TestCase):
         self.assertEqual(THEMES['vantablack'], 'black')
         self.assertEqual(THEMES['jade-horse'], 'jade_horse')
         self.assertEqual(THEMES['retro-82'], 'vinyl')
-        self.assertEqual(set(render('lumon', 0).tobytes()), {0, 4})
         self.assertEqual(set(render('black', 0).tobytes()), {0, 4})
+        self.assertEqual(set(render('black', 32).tobytes()), {0})
         self.assertEqual(theme_palette('vantablack')[0], (0, 0, 0))
         self.assertEqual(theme_palette('vantablack')[4], (255, 255, 255))
         first, _ = host.packets('ristretto', False, 1)
@@ -535,11 +535,11 @@ class PixelTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 host.probe(device)
 
-    def test_exported_gifs_really_animate_and_text_really_stays_still(self):
-        from PIL import Image
+    def test_exported_gifs_include_the_title_animations(self):
+        from PIL import Image, ImageSequence
         import bake_pixels
         with tempfile.TemporaryDirectory(prefix='elora-gifs-') as directory:
-            with patch.object(bake_pixels, 'THEMES', {'hackerman': 'matrix', 'vantablack': 'black'}):
+            with patch.object(bake_pixels, 'THEMES', {'hackerman': 'matrix', 'lumon': 'lumon', 'vantablack': 'black'}):
                 bake_pixels.preview(Path(directory))
             with Image.open(Path(directory) / 'hackerman.gif') as gif:
                 self.assertEqual(gif.size, (405, 720))
@@ -550,10 +550,15 @@ class PixelTests(unittest.TestCase):
                 self.assertEqual(gif.info['duration'], FRAME_MS)
             with Image.open(Path(directory) / 'all-themes.gif') as gif:
                 self.assertEqual(gif.n_frames, FRAMES)
-            with Image.open(Path(directory) / 'vantablack.gif') as gif:
-                self.assertEqual(gif.n_frames, 1)
-                data = gif.convert('RGB').tobytes()
-                self.assertEqual(set(zip(data[::3], data[1::3], data[2::3])), {(0, 0, 0), (255, 255, 255)})
+            for theme in ('lumon', 'vantablack'):
+                with Image.open(Path(directory) / f'{theme}.gif') as gif:
+                    self.assertGreater(gif.n_frames, 1)
+                    self.assertEqual(sum(f.info['duration'] for f in ImageSequence.Iterator(gif)), FRAMES * FRAME_MS)
+                    if theme == 'vantablack':
+                        for frame in ImageSequence.Iterator(gif):
+                            colors = frame.convert('RGB').getcolors(maxcolors=2)
+                            self.assertIsNotNone(colors)
+                            self.assertLessEqual({color for _, color in colors}, {(0, 0, 0), (255, 255, 255)})
 
 
 if __name__ == '__main__':

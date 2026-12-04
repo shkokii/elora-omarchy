@@ -1,7 +1,7 @@
 {
   "frame_counts": {
     "aurora": 60,
-    "black": 1,
+    "black": 60,
     "black_moon": 60,
     "blossom_branch": 60,
     "botanical_dawn": 60,
@@ -14,7 +14,7 @@
     "great_wave": 60,
     "jade_horse": 60,
     "liftoff": 60,
-    "lumon": 1,
+    "lumon": 60,
     "marsh_lantern": 60,
     "matrix": 60,
     "mountaineer": 60,
@@ -30,7 +30,7 @@
   "height": 120,
   "scene_bytes": {
     "aurora": 38221,
-    "black": 366,
+    "black": 15955,
     "black_moon": 26923,
     "blossom_branch": 63518,
     "botanical_dawn": 93634,
@@ -43,7 +43,7 @@
     "great_wave": 106374,
     "jade_horse": 63142,
     "liftoff": 50121,
-    "lumon": 411,
+    "lumon": 25039,
     "marsh_lantern": 75678,
     "matrix": 22893,
     "mountaineer": 93566,
@@ -80,6 +80,6 @@
     "vantablack": "black",
     "white": "clouds"
   },
-  "total_asset_bytes": 1230050,
+  "total_asset_bytes": 1270267,
   "width": 68
 }

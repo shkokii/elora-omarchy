@@ -1,7 +1,19 @@
-"""README-only animations; the firmware baker does not use these frames."""
+"""Full-screen Lumon and Vantablack title sequences."""
 from PIL import Image, ImageDraw
 
-from pixel_art import BG, INK, FAR, MID, FG, HI, SHADE, ACC, LIT, DEEP, WIDTH, HEIGHT, GLYPHS
+from pixel_frames.backdrops import BG, INK, FAR, MID, FG, HI, SHADE, ACC, LIT, DEEP
+
+GLYPHS = {
+    'L': ('10000', '10000', '10000', '10000', '10000', '10000', '11111'),
+    'U': ('10001', '10001', '10001', '10001', '10001', '10001', '01110'),
+    'M': ('10001', '11011', '10101', '10101', '10001', '10001', '10001'),
+    'O': ('01110', '10001', '10001', '10001', '10001', '10001', '01110'),
+    'N': ('10001', '11001', '11001', '10101', '10011', '10011', '10001'),
+    'B': ('11110', '10001', '10001', '11110', '10001', '10001', '11110'),
+    'A': ('01110', '10001', '10001', '11111', '10001', '10001', '10001'),
+    'C': ('01111', '10000', '10000', '10000', '10000', '10000', '01111'),
+    'K': ('10001', '10010', '10100', '11000', '10100', '10010', '10001'),
+}
 
 FLOORS = {
     '4': ('101', '101', '111', '001', '001'),
@@ -11,7 +23,7 @@ FLOORS = {
 }
 
 
-def lettering(draw, text, y, scale, color, glyphs=GLYPHS, center=WIDTH // 2):
+def lettering(draw, text, y, scale, color, center, glyphs=GLYPHS):
     glyph_width = len(glyphs[text[0]][0])
     width = ((glyph_width + 1) * len(text) - 1) * scale
     start = center - width // 2
@@ -36,8 +48,8 @@ def opening(frame, travel):
     return round(travel * progress * progress * (3 - 2 * progress))
 
 
-def severed_floor(frame):
-    image = Image.new('L', (WIDTH, HEIGHT), BG)
+def lumon(frame, width, height):
+    image = Image.new('L', (width, height), BG)
     draw = ImageDraw.Draw(image)
     draw.rectangle((4, 25, 63, 104), fill=DEEP)
     draw.rectangle((6, 27, 61, 102), fill=SHADE)
@@ -56,7 +68,7 @@ def severed_floor(frame):
         draw.rectangle((34 - half_width, y, 33 + half_width, y + 1), fill=LIT)
     for y, half_width in ((80, 19), (86, 21), (94, 24)):
         draw.line((34 - half_width, y, 33 + half_width, y), fill=MID)
-    lettering(draw, 'LUMON', 59, 1, INK)
+    lettering(draw, 'LUMON', 59, 1, INK, width // 2)
 
     # Slide the two steel panels outward, clipping them to the door frame.
     doors = Image.new('L', (52, 72), FAR)
@@ -73,7 +85,7 @@ def severed_floor(frame):
 
     draw.rectangle((23, 10, 44, 21), fill=DEEP, outline=SHADE)
     floor = '4' if 16 <= frame < 23 else '3' if 23 <= frame < 28 else '2' if 28 <= frame < 34 else 'S'
-    lettering(draw, floor, 13, 1, HI, FLOORS, center=35)
+    lettering(draw, floor, 13, 1, HI, 35, FLOORS)
     if floor != 'S':
         draw.polygon(((26, 14), (30, 14), (28, 17)), fill=ACC)
     draw.line((8, 101, 59, 101), fill=FG)
@@ -81,12 +93,12 @@ def severed_floor(frame):
     return image
 
 
-def light_slit(frame):
-    image = Image.new('L', (WIDTH, HEIGHT), BG)
+def black(frame, width, height):
+    image = Image.new('L', (width, height), BG)
     word = Image.new('L', image.size, BG)
-    lettering(ImageDraw.Draw(word), 'BLACK', 53, 2, FG)
+    lettering(ImageDraw.Draw(word), 'BLACK', 53, 2, FG, width // 2)
     half_width = opening(frame, 31)
-    left, right = WIDTH // 2 - half_width, WIDTH // 2 + half_width
+    left, right = width // 2 - half_width, width // 2 + half_width
     if half_width:
         cutout = (left + 1, 50, right, 70)
         image.paste(word.crop(cutout), cutout[:2])
@@ -97,7 +109,4 @@ def light_slit(frame):
     return image
 
 
-CONCEPTS = {
-    'lumon': ('severed-floor', severed_floor),
-    'vantablack': ('light-slit', light_slit),
-}
+TITLE_SCENES = {'lumon': lumon, 'black': black}

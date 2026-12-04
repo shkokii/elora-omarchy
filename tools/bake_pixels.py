@@ -6,7 +6,6 @@ import sys
 from pathlib import Path
 from PIL import Image, ImageDraw
 from pixel_art import WIDTH, HEIGHT, FRAMES, FRAME_MS, render
-from pixel_concepts import CONCEPTS
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'host'))
@@ -74,14 +73,6 @@ def preview(directory):
         images[0].save(directory / f'{theme}.gif', save_all=True, append_images=images[1:], duration=FRAME_MS, loop=0)
         x, y = (i % columns) * sheet_cell[0], (i // columns) * sheet_cell[1]
         kind = 'STILL' if name in STATIC_SCENES else 'ANIMATED'
-        label = theme
-        if theme in CONCEPTS:
-            name, draw_frame = CONCEPTS[theme]
-            images = preview_frames(draw_frame, palette, FRAMES, preview_size)
-            images[0].save(directory / f'{theme}-concept.gif', save_all=True, append_images=images[1:],
-                           duration=FRAME_MS, loop=0)
-            label = f'{theme} (concept)'
-            kind = 'CONCEPT'
         pen.text((x + 5, y + 5), f'{theme} / {name} / {kind}', fill='white')
         sheet.paste(images[0], (x, y + 24))
         for frame in range(FRAMES):
@@ -89,7 +80,7 @@ def preview(directory):
                 (DISPLAY_WIDTH, DISPLAY_HEIGHT), Image.Resampling.NEAREST)
             ox, oy = (i % columns) * overview_cell[0], (i // columns) * overview_cell[1]
             overview[frame].paste(tile, (ox, oy + 20))
-            ImageDraw.Draw(overview[frame]).text((ox + 2, oy + 4), label, fill='white')
+            ImageDraw.Draw(overview[frame]).text((ox + 2, oy + 4), theme, fill='white')
         if theme in ('hackerman', 'everforest', 'last-horizon'):
             poses = Image.new('RGB', (sheet_cell[0] * 4, sheet_cell[1]), '#161616')
             for col, frame in enumerate((0, 10, 20, 25)):

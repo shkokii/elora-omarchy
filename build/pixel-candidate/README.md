@@ -3,9 +3,10 @@
 - `elora_pixel_display.uf2` — left half with TFT
 - `elora_pixel_encoder_rev2.uf2` — right half with rev2 encoder
 
-These are matching PX12 v6 builds with 24 scenes (22 animated and two static
-text scenes), including botanical dawn, cosmic nebula and blossom branch. Flash
-both halves as a pair. `SHA256SUMS` verifies the UF2 copies and `build-info.json`
+These are matching PX12 v6 builds with 24 animated scenes, including Lumon's
+elevator and Vantablack's Light Slit. For a first v6 install, flash both halves
+as a pair. From an earlier v6 build, only the display half needs this artwork
+update. `SHA256SUMS` verifies the UF2 copies and `build-info.json`
 records linked flash usage. UF2 transport size is not flash usage.
 
 `previews/all-themes.gif` is animated; `all-themes.png` is a still contact sheet.

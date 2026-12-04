@@ -1,6 +1,6 @@
 # Elora × Omarchy
 
-**A tiny animated pixel-art display and theme-reactive RGB lighting for the splitkb Halcyon Elora rev2.** Twenty-four scenes adapt to Omarchy's stock palettes: twenty-two animate, while Lumon and Vantablack are intentionally still.
+**A tiny animated pixel-art display and theme-reactive RGB lighting for the splitkb Halcyon Elora rev2.** Twenty-four animated scenes adapt to Omarchy's stock palettes.
 
 Artwork fills the portrait display. While Caps Lock is active, the scene dims
 and a bold white **⇧** appears in the center.
@@ -9,7 +9,7 @@ and a bold white **⇧** appears in the center.
   <img src="build/pixel-candidate/previews/all-themes.gif" alt="Animated overview of Elora pixel scenes across Omarchy themes" width="900">
 </p>
 
-<p align="center"><em>Shared pixel scenes, recolored live from each stock theme. Lumon and Vantablack show proposed animations.</em></p>
+<p align="center"><em>Shared pixel scenes, recolored live from each stock theme.</em></p>
 
 ## Scenes in motion
 
@@ -57,18 +57,16 @@ and a bold white **⇧** appears in the center.
 
 Full theme → color → animation list: [docs/pixel-scenes.md](docs/pixel-scenes.md#theme-lighting).
 
-### Proposed animations
+### Lumon and Vantablack
 
 | Theme | Concept |
 | --- | --- |
 | Lumon | **The Severed Floor.** A tiny floor indicator ticks downward. Elevator doors slide open onto a long, empty corridor with the `LUMON` wordmark at its vanishing point. Hold on the corridor, then close the doors to loop. |
 | Vantablack | **Light slit.** A thin white slit opens in the center of a pure black screen, revealing `BLACK` one slice at a time. Hold the word in the dark, then let the slit close back to black. |
 
-| Lumon concept | Vantablack concept |
+| Lumon · The Severed Floor | Vantablack · Light Slit |
 | --- | --- |
-| <img src="build/pixel-candidate/previews/lumon-concept.gif" width="180" alt="Lumon elevator doors open onto a corridor"> | <img src="build/pixel-candidate/previews/vantablack-concept.gif" width="180" alt="A white slit opens to reveal BLACK against pure black"> |
-
-These are concepts for a future build. Both current scenes remain static.
+| <img src="build/pixel-candidate/previews/lumon.gif" width="180" alt="Lumon elevator doors open onto a corridor"> | <img src="build/pixel-candidate/previews/vantablack.gif" width="180" alt="A white slit opens to reveal BLACK against pure black"> |
 
 ## What it does
 

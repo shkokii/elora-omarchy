@@ -13,7 +13,7 @@ V4_SCENES = tuple('flower_basket' if name == 'campfire' else name for name in V3
 V5_SCENES = V4_SCENES + ('black_moon', 'liftoff', 'marsh_lantern', 'totoro_light')
 SCENES = tuple('blossom_branch' if name == 'moth' else name for name in V5_SCENES) + (
     'botanical_dawn', 'nebula_rift')
-STATIC_SCENES = frozenset({'lumon', 'black'})
+STATIC_SCENES = frozenset()
 LEGACY_SCENES = ('aurora', 'koi', 'panda', 'fox', 'city', 'matrix', 'sunset', 'moth',
                  'corridor', 'campfire', 'coffee', 'clouds')
 SCENES_BY_VERSION = {1: LEGACY_SCENES, 2: V2_SCENES, 3: V3_SCENES, 4: V4_SCENES, 5: V5_SCENES,

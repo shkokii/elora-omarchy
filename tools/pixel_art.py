@@ -10,6 +10,7 @@ from PIL import Image, ImageDraw
 from pixel_frames.backdrops import (BG, INK, FAR, MID, FG, HI, SHADE, ACC, LIT,
                                     CYAN, GREEN, WARM, GOLD, PINK, IVORY, DEEP,
                                     portrait_frame)
+from pixel_titles import TITLE_SCENES
 
 WIDTH, HEIGHT, FRAMES, FRAME_MS = 68, 120, 60, 140
 COMPOSITION_HEIGHT = 86
@@ -260,46 +261,11 @@ def clouds(d, f):
     d.polygon([(0, 81), (22, 73), (47, 80), (67, 73), (67, 85), (0, 85)], fill=SHADE)
 
 
-GLYPHS = {
-    'L': ('10000', '10000', '10000', '10000', '10000', '10000', '11111'),
-    'U': ('10001', '10001', '10001', '10001', '10001', '10001', '01110'),
-    'M': ('10001', '11011', '10101', '10101', '10001', '10001', '10001'),
-    'O': ('01110', '10001', '10001', '10001', '10001', '10001', '01110'),
-    'N': ('10001', '11001', '11001', '10101', '10011', '10011', '10001'),
-    'B': ('11110', '10001', '10001', '11110', '10001', '10001', '11110'),
-    'A': ('01110', '10001', '10001', '11111', '10001', '10001', '10001'),
-    'C': ('01111', '10000', '10000', '10000', '10000', '10000', '01111'),
-    'K': ('10001', '10010', '10100', '11000', '10100', '10010', '10001'),
-}
-
-
-def pixel_text(d, text):
-    scale = 2
-    width = (len(text) * 6 - 1) * scale
-    left, top = (WIDTH - width) // 2, (HEIGHT - 7 * scale) // 2
-    for letter, char in enumerate(text):
-        for y, row in enumerate(GLYPHS[char]):
-            for x, bit in enumerate(row):
-                if bit == '1':
-                    px, py = left + (letter * 6 + x) * scale, top + y * scale
-                    d.rectangle((px, py, px + scale - 1, py + scale - 1), fill=FG)
-
-
-def lumon(d, f):
-    pixel_text(d, 'LUMON')
-
-
-def black(d, f):
-    pixel_text(d, 'BLACK')
-
-
-DRAW = {fn.__name__: fn for fn in (aurora, panda, forest, city, matrix, eye,
-                                  coffee, clouds, lumon, black)}
+DRAW = {fn.__name__: fn for fn in (aurora, panda, forest, city, matrix, eye, coffee, clouds)}
 FRAME_STRIPS = frozenset({'ship', 'great_wave', 'jade_horse', 'vinyl',
                          'flower_basket', 'mountaineer', 'totoro',
                          'black_moon', 'liftoff', 'marsh_lantern', 'totoro_light',
                          'blossom_branch', 'botanical_dawn', 'nebula_rift'})
-FULL_CANVAS = frozenset({'matrix', 'lumon', 'black'})
 
 
 @cache
@@ -314,13 +280,15 @@ def frame_strip(scene):
 
 def render(scene, frame):
     frame %= FRAMES
+    if scene in TITLE_SCENES:
+        return TITLE_SCENES[scene](frame, WIDTH, HEIGHT)
     if scene in FRAME_STRIPS:
         strip = frame_strip(scene)
         height = strip.height // FRAMES
         top = frame * height
         image = strip.crop((0, top, WIDTH, top + height))
     else:
-        height = HEIGHT if scene in FULL_CANVAS else COMPOSITION_HEIGHT
+        height = HEIGHT if scene == 'matrix' else COMPOSITION_HEIGHT
         image = Image.new('L', (WIDTH, height), BG)
         DRAW[scene](ImageDraw.Draw(image), frame)
     return image if image.height == HEIGHT else portrait_frame(scene, image, HEIGHT)

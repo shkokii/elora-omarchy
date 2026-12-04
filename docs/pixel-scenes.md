@@ -10,10 +10,9 @@ input-latency certification on every board/setup.
 ## Artwork and storage
 
 Twenty-four 68×120, 16-role pixel illustrations are scaled 2× to fill the
-135×240 TFT (the last source column is clipped by one physical pixel). Twenty-two have
-60 frames at a target 140 ms interval, a nominal 8.4-second loop. The two
-text-only scenes are centered on the full canvas and store **one frame each**.
-Pixel art is drawn offline using Pillow.
+135×240 TFT (the last source column is clipped by one physical pixel). Each has
+60 frames at a target 140 ms interval, a nominal 8.4-second loop. Pixel art is
+drawn offline using Pillow.
 
 | Shared animation | Themes | Asset bytes |
 | --- | --- | ---: |
@@ -39,15 +38,15 @@ Pixel art is drawn offline using Pillow.
 | Wildflower basket | Gruvbox | 34,468 |
 | Steaming coffee mug, crema | Ristretto | 27,015 |
 | Sun and drifting clouds | Flexoki Light, White | 23,532 |
-| LUMON text only | Lumon | 411 |
-| White BLACK text on pure black | Vantablack | 366 |
-| **Total** | **24 supported names** | **1,230,050** |
+| The Severed Floor: elevator doors and empty corridor | Lumon | 25,039 |
+| Light Slit: white lettering revealed on pure black | Vantablack | 15,955 |
+| **Total** | **24 supported names** | **1,270,267** |
 
 The indexed frame strips in `tools/pixel_frames/` store either the original
 68×86 compositions or full-screen 68×120 artwork. The shorter scenes get
 scene-specific background extensions at bake time from
 `tools/pixel_frames/backdrops.py`, keeping their subjects at the original scale.
-Digital rain and the text scenes are drawn directly on the full canvas. All
+Digital rain and the title sequences are drawn directly on the full canvas. All
 artwork uses the same live theme palette.
 
 Flexoki Light and White share the cloud/sun artwork with their own theme
@@ -195,7 +194,7 @@ cp -v elora_pixel_display.uf2 elora_pixel_encoder_rev2.uf2 "$PROJECT_DIR/build/p
 
 Previews: **`build/pixel-candidate/previews/all-themes.gif` is animated**;
 `all-themes.png` is a static first-frame contact sheet. Per-theme GIFs are also
-animated except the two requested text scenes. `hackerman-motion.png`,
+animated. `hackerman-motion.png`,
 `everforest-motion.png` and `last-horizon-motion.png` show distinct frame poses.
 Native tests exercise every decoded artwork row, every theme palette, both
 mocked master roles, all-scene playback bounds, static preview, Caps/recovery,
