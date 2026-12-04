@@ -24,7 +24,7 @@ Paste a prompt into your coding agent. Never paste a GitHub token.
 ### 1. Install host theme sync
 
 ```text
-Install https://github.com/AndrijaSkontra/elora-omarchy
+Install https://github.com/shkokii/elora-omarchy
 Read README + docs/installation.md and follow host-sync setup.
 Do not flash or change Vial unless I ask.
 ```

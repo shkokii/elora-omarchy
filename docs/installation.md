@@ -32,7 +32,7 @@ copy-paste AI prompts, see the [README](../README.md).
 
 ```bash
 PROJECT="$HOME/.local/share/elora-omarchy"
-git clone https://github.com/AndrijaSkontra/elora-omarchy.git "$PROJECT"
+git clone https://github.com/shkokii/elora-omarchy.git "$PROJECT"
 cd "$PROJECT"
 
 python3 -m venv .venv
