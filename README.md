@@ -7,7 +7,7 @@ and a bold white **⇧** appears in the center.
 
 ## Showcase
 
-[![Watch the Elora × Omarchy showcase](docs/caps-lock-showcase2.jpg)](https://github.com/shkokii/elora-omarchy/raw/refs/heads/main/docs/showcase.mp4)
+![Elora × Omarchy theme showcase](docs/showcase.gif)
 
 [Watch the showcase video](https://github.com/shkokii/elora-omarchy/raw/refs/heads/main/docs/showcase.mp4)
 
