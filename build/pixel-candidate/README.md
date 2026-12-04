@@ -1,12 +1,15 @@
-# PX12 v4 candidate artifacts
+# PX12 v5 candidate artifacts
 
 - `elora_pixel_display.uf2` — left half with TFT
 - `elora_pixel_encoder_rev2.uf2` — right half with rev2 encoder
 
-These are matching PX12 v4 builds with 18 scenes (16 animated and two static
-text scenes), including the wildflower basket, mountaineer and Totoro. Flash both
+These are matching PX12 v5 builds with 22 scenes (20 animated and two static
+text scenes), including Black Moon, liftoff, marsh lantern and light Totoro. Flash both
 halves as a pair. `SHA256SUMS` verifies the UF2 copies and `build-info.json`
 records linked flash usage. UF2 transport size is not flash usage.
+
+If both halves already run PX12 v5, flash only the left half to update the
+Caps Lock indicator to the centered arrow.
 
 `previews/all-themes.gif` is animated; `all-themes.png` is a still contact sheet.
 The host's animation approval is local and is intentionally not included in Git.

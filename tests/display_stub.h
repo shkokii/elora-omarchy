@@ -94,9 +94,9 @@ static bool qp_rect(painter_device_t device, uint16_t l, uint16_t t, uint16_t r,
     return true;
 }
 
-static bool qp_drawtext_recolor(painter_device_t device, uint16_t x, uint16_t y,
-                               painter_font_handle_t font, const char *text,
-                               uint8_t h, uint8_t s, uint8_t v, uint8_t hb, uint8_t sb, uint8_t vb) {
+static inline bool qp_drawtext_recolor(painter_device_t device, uint16_t x, uint16_t y,
+                                       painter_font_handle_t font, const char *text,
+                                       uint8_t h, uint8_t s, uint8_t v, uint8_t hb, uint8_t sb, uint8_t vb) {
     (void)font; (void)text; (void)hb; (void)sb; (void)vb;
     return qp_rect(device, x, y, x + 24, y + 20, h, s, v, true);
 }

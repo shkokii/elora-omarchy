@@ -8,8 +8,6 @@
 
 #ifdef HLC_TFT_DISPLAY
 #include "hlc_tft_display/hlc_tft_display.h"
-#include "hlc_tft_display/graphics/fonts/Retron2000-27.qff.h"
-#include "hlc_tft_display/graphics/fonts/Retron2000-underline-27.qff.h"
 #include "qp_surface_internal.h"
 #include "pixel_player.h"
 #endif
@@ -114,10 +112,17 @@ bool module_post_init_user(void) { return true; }
 
 #ifdef HLC_TFT_DISPLAY
 #define ANIM_TOP 4
-#define CAPS_Y (LCD_HEIGHT - 40)
+// A widened version of the straight-sided shift glyph (⇧).
+#define CAPS_HEAD_HEIGHT 19
+#define CAPS_HEAD_HALF_WIDTH 27
+#define CAPS_STEM_HEIGHT 19
+#define CAPS_STEM_HALF_WIDTH 14
+#define CAPS_OUTLINE_WIDTH 4
+// The diagonal edges need a larger horizontal inset to match the stem's stroke.
+#define CAPS_HEAD_INSET 7
+#define CAPS_HEIGHT (CAPS_HEAD_HEIGHT + CAPS_STEM_HEIGHT)
+#define CAPS_TOP ((ANIM_TOP + PIXEL_OUTPUT_HEIGHT + LCD_HEIGHT - CAPS_HEIGHT) / 2)
 _Static_assert(LCD_WIDTH == PIXEL_OUTPUT_WIDTH, "Pixel scene width must match TFT");
-static painter_font_handle_t font, font_underlined;
-static bool fonts_loaded;
 
 static surface_painter_device_t *surface(void) {
     return (surface_painter_device_t *)lcd_surface;
@@ -151,9 +156,27 @@ static void draw_caps(bool force) {
     static bool previous;
     bool on = host_keyboard_led_state().caps_lock;
     if (!force && previous == on) return;
-    qp_rect(lcd_surface, 0, CAPS_Y - 4, LCD_WIDTH - 1, LCD_HEIGHT - 1, HSV_BLACK, true);
-    qp_drawtext_recolor(lcd_surface, 5, CAPS_Y, on ? font_underlined : font, "Caps",
-                       0, 0, on ? 255 : 85, HSV_BLACK);
+
+    const uint16_t center = LCD_WIDTH / 2;
+    const uint16_t stem_top = CAPS_TOP + CAPS_HEAD_HEIGHT;
+    const uint16_t bottom = CAPS_TOP + CAPS_HEIGHT - 1;
+    for (uint16_t row = 0; row < CAPS_HEAD_HEIGHT; row++) {
+        const uint16_t y = CAPS_TOP + row;
+        const uint16_t half_width = row * CAPS_HEAD_HALF_WIDTH / (CAPS_HEAD_HEIGHT - 1);
+        qp_rect(lcd_surface, center - half_width, y, center + half_width, y, 0, 0, 255, true);
+        if (!on && row < CAPS_HEAD_HEIGHT - CAPS_OUTLINE_WIDTH && half_width >= CAPS_HEAD_INSET) {
+            const uint16_t interior = half_width - CAPS_HEAD_INSET;
+            qp_rect(lcd_surface, center - interior, y, center + interior, y, HSV_BLACK, true);
+        }
+    }
+    qp_rect(lcd_surface, center - CAPS_STEM_HALF_WIDTH, stem_top,
+            center + CAPS_STEM_HALF_WIDTH, bottom, 0, 0, 255, true);
+    if (!on) {
+        // Continue the hollow stem through the bottom of the head.
+        const uint16_t interior = CAPS_STEM_HALF_WIDTH - CAPS_OUTLINE_WIDTH;
+        qp_rect(lcd_surface, center - interior, stem_top - CAPS_OUTLINE_WIDTH,
+                center + interior, bottom - CAPS_OUTLINE_WIDTH, HSV_BLACK, true);
+    }
     previous = on;
 }
 
@@ -161,11 +184,6 @@ static void pixel_display_step(void) {
     static pixel_player_t player;
     static pixel_scene_t rendered;
     static bool valid;
-    if (!fonts_loaded) {
-        font = qp_load_font_mem(font_Retron2000_27);
-        font_underlined = qp_load_font_mem(font_Retron2000_underline_27);
-        fonts_loaded = true;
-    }
     bool changed = !valid || memcmp(&rendered, &scene, sizeof(scene)) != 0;
     if (changed) {
         rendered = scene;

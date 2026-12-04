@@ -1,6 +1,6 @@
 # Elora × Omarchy
 
-**A tiny animated pixel-art display and theme-reactive RGB lighting for the splitkb Halcyon Elora rev2.** Eighteen scenes adapt to Omarchy's stock palettes: sixteen animate, while Lumon and Vantablack are intentionally still.
+**A tiny animated pixel-art display and theme-reactive RGB lighting for the splitkb Halcyon Elora rev2.** Twenty-two scenes adapt to Omarchy's stock palettes: twenty animate, while Lumon and Vantablack are intentionally still.
 
 <p align="center">
   <img src="build/pixel-candidate/previews/all-themes.gif" alt="Animated overview of Elora pixel scenes across Omarchy themes" width="900">

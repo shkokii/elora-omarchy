@@ -313,7 +313,8 @@ def black(d, f):
 DRAW = {fn.__name__: fn for fn in (aurora, panda, forest, city, matrix, eye, moth,
                                   coffee, clouds, lumon, black)}
 FRAME_STRIPS = frozenset({'ship', 'great_wave', 'jade_horse', 'vinyl',
-                         'flower_basket', 'mountaineer', 'totoro'})
+                         'flower_basket', 'mountaineer', 'totoro',
+                         'black_moon', 'liftoff', 'marsh_lantern', 'totoro_light'})
 
 
 @cache

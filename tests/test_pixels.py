@@ -26,9 +26,7 @@ class Harness:
         self.temp = tempfile.TemporaryDirectory(prefix='elora-pixels-')
         directory = Path(self.temp.name)
         for name in ('transactions.h', 'split_util.h', 'rgb_matrix.h', 'qp_surface_internal.h',
-                     'hlc_tft_display/hlc_tft_display.h',
-                     'hlc_tft_display/graphics/fonts/Retron2000-27.qff.h',
-                     'hlc_tft_display/graphics/fonts/Retron2000-underline-27.qff.h'):
+                     'hlc_tft_display/hlc_tft_display.h'):
             p = directory / name
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_text('')
@@ -129,7 +127,7 @@ class PixelTests(unittest.TestCase):
     def test_all_current_stock_themes_and_exact_color_tokens(self):
         installed = {p.parent.name for p in STOCK_THEMES.glob('*/colors.toml')}
         self.assertTrue(installed <= THEMES.keys(), installed - THEMES.keys())
-        self.assertEqual(len(SCENES), 18)
+        self.assertEqual(len(SCENES), 22)
         self.assertEqual(len(ROLES), 16)
         for theme in THEMES:
             colors = load_colors(theme)
@@ -198,6 +196,39 @@ class PixelTests(unittest.TestCase):
                 self.h.choose(theme, animated=False)
                 for cycle in range(300):
                     self.tick(1000000 + cycle * 10000)
+
+    def test_caps_arrow_is_centered_and_fills_only_when_caps_is_on(self):
+        self.h.choose('ristretto', animated=False)
+        states = []
+        for on in (False, True, False):
+            self.h.lib.caps(on)
+            for _ in range(260):
+                self.tick(1000)
+            states.append(struct.unpack('<32400H', self.h.image()))
+
+        outline, solid, restored = states
+        top, bottom, middle = 189, 226, 67
+        self.assertEqual(restored, outline)
+        self.assertEqual(solid[:top * 135], outline[:top * 135])
+        self.assertEqual(solid[(bottom + 1) * 135:], outline[(bottom + 1) * 135:])
+        head_widths = [2 * (row * 27 // 18) + 1 for row in range(19)]
+        widths = [0] * (top - 176) + head_widths + [29] * 19 + [0] * (239 - bottom)
+        for y, width in enumerate(widths, start=176):
+            row = solid[y * 135:(y + 1) * 135]
+            margin = (135 - width) // 2
+            self.assertEqual(row, (0,) * margin + (0xFFFF,) * width + (0,) * (135 - width - margin))
+        for y in (top, bottom):
+            self.assertEqual(outline[y * 135 + middle], 0xFFFF)
+        for y in (top + 10, bottom - 5):
+            self.assertEqual(outline[y * 135 + middle], 0)
+            self.assertEqual(solid[y * 135 + middle], 0xFFFF)
+        stem = (bottom - 5) * 135 + middle
+        self.assertEqual(outline[stem + 11:stem + 15], (0xFFFF,) * 4)
+        self.assertEqual(outline[stem + 10], 0)
+        self.assertEqual(outline[(bottom - 3) * 135 + middle], 0xFFFF)
+        head = (top + 10) * 135 + middle
+        self.assertEqual(outline[head + 9:head + 16], (0xFFFF,) * 7)
+        self.assertEqual(outline[head + 8], 0)
 
     def test_protocol_atomic_commit_capabilities_and_invalid_packets(self):
         cap = self.h.receive(bytes([2, 0xE2]))
@@ -299,9 +330,10 @@ class PixelTests(unittest.TestCase):
                 ({'animations_enabled': False, 'approved_protocol_versions': [1, 2, 3]}, ()),
                 ({'animations_enabled': True, 'approved_protocol_versions': [1]}, (1,)),
                 ({'animations_enabled': True, 'approved_protocol_versions': [2]}, (2,)),
-                ({'animations_enabled': True, 'approved_protocol_versions': [1, 2, 3]}, (1, 2, 3)),
+                ({'animations_enabled': True, 'approved_protocol_versions': [1, 2, 3, 4]}, (1, 2, 3, 4)),
                 ({'animations_enabled': True, 'approved_protocol_versions': [3]}, (3,)),
                 ({'animations_enabled': True, 'approved_protocol_versions': [4]}, (4,)),
+                ({'animations_enabled': True, 'approved_protocol_versions': [5]}, (5,)),
                 ({'animations_enabled': True}, ()),
                 ({'animations_enabled': 'true', 'approved_protocol_versions': [1]}, ()),
                 ({'animations_enabled': True, 'approved_protocol_versions': [True, '2', '3']}, ()),
@@ -316,7 +348,11 @@ class PixelTests(unittest.TestCase):
         self.assertEqual(THEMES['catppuccin'], 'totoro')
         self.assertEqual(THEMES['gruvbox'], 'flower_basket')
         self.assertEqual(THEMES['solitude'], 'mountaineer')
-        self.assertEqual(THEMES['catppuccin-latte'], THEMES['flexoki-light'])
+        self.assertEqual(THEMES['catppuccin-latte'], 'totoro_light')
+        self.assertEqual(THEMES['flexoki-light'], 'clouds')
+        self.assertEqual(THEMES['nord'], 'black_moon')
+        self.assertEqual(THEMES['starship'], 'liftoff')
+        self.assertEqual(THEMES['miasma'], 'marsh_lantern')
         self.assertEqual(THEMES['everforest'], 'forest')
         self.assertEqual(THEMES['last-horizon'], 'eye')
         self.assertEqual(THEMES['lumon'], 'lumon')
@@ -405,7 +441,7 @@ class PixelTests(unittest.TestCase):
                 return self.reply
             def close(self):
                 pass
-        for version, count in ((1, 12), (2, 14), (3, 16)):
+        for version, count in ((1, 12), (2, 14), (3, 16), (4, 18)):
             device = EarlierDevice(version, count)
             with patch.object(host, 'open_device', return_value=device):
                 self.assertEqual(host.try_apply('ristretto'), 0)
@@ -417,9 +453,12 @@ class PixelTests(unittest.TestCase):
                 a, _ = host.packets(theme, False, 4, version=version)
                 self.assertLess(a[3], count)
                 self.assertEqual(a[3], scene_id(theme, version))
-            self.assertEqual(host.packets('jade-horse', False, 4, version=version)[0][3], 14 if version == 3 else 2)
-            self.assertEqual(host.packets('retro-82', False, 4, version=version)[0][3], 15 if version == 3 else 5)
-            for theme, slot in (('gruvbox', 9), ('solitude', 0), ('catppuccin', 0)):
+            self.assertEqual(host.packets('jade-horse', False, 4, version=version)[0][3], 14 if version >= 3 else 2)
+            self.assertEqual(host.packets('retro-82', False, 4, version=version)[0][3], 15 if version >= 3 else 5)
+            expected_slots = {'gruvbox': 9, 'solitude': 16 if version == 4 else 0,
+                              'catppuccin': 17 if version == 4 else 0, 'nord': 0, 'starship': 0,
+                              'miasma': 3, 'catppuccin-latte': 11}
+            for theme, slot in expected_slots.items():
                 self.assertEqual(host.packets(theme, False, 4, version=version)[0][3], slot)
         device.reply = bytes([2, 0xE2]) + b'PX12' + bytes([99, 0, 14]) + bytes(23)
         with patch.object(host, 'request', return_value=device.reply):
