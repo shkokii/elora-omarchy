@@ -11,6 +11,12 @@ and a bold white **⇧** appears in the center.
 
 <p align="center"><em>Shared pixel scenes, recolored live from each stock theme.</em></p>
 
+### Caps Lock
+
+| Caps Lock on | Caps Lock off |
+| --- | --- |
+| <img src="docs/caps-lock-showcase1.jpg" width="300" alt="Caps Lock enabled: white arrow over the dimmed Catppuccin Latte animation"> | <img src="docs/caps-lock-showcase2.jpg" width="300" alt="Caps Lock disabled: Catppuccin Latte animation without the overlay"> |
+
 ## What it does
 
 - Syncs the Elora display and RGB lighting when you switch a **stock** Omarchy theme.
