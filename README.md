@@ -9,7 +9,7 @@ and a bold white **⇧** appears in the center.
   <img src="build/pixel-candidate/previews/all-themes.gif" alt="Animated overview of Elora pixel scenes across Omarchy themes" width="900">
 </p>
 
-<p align="center"><em>Shared pixel scenes, recolored live from each stock theme.</em></p>
+<p align="center"><em>Shared pixel scenes, recolored live from each stock theme. Lumon and Vantablack show proposed animations.</em></p>
 
 ## Scenes in motion
 
@@ -63,6 +63,10 @@ Full theme → color → animation list: [docs/pixel-scenes.md](docs/pixel-scene
 | --- | --- |
 | Lumon | **The Severed Floor.** A tiny floor indicator ticks downward. Elevator doors slide open onto a long, empty corridor with the `LUMON` wordmark at its vanishing point. Hold on the corridor, then close the doors to loop. |
 | Vantablack | **Light slit.** A thin white slit opens in the center of a pure black screen, revealing `BLACK` one slice at a time. Hold the word in the dark, then let the slit close back to black. |
+
+| Lumon concept | Vantablack concept |
+| --- | --- |
+| <img src="build/pixel-candidate/previews/lumon-concept.gif" width="180" alt="Lumon elevator doors open onto a corridor"> | <img src="build/pixel-candidate/previews/vantablack-concept.gif" width="180" alt="A white slit opens to reveal BLACK against pure black"> |
 
 These are concepts for a future build. Both current scenes remain static.
 
