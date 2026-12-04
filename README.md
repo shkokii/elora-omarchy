@@ -31,6 +31,10 @@ and a bold white **⇧** appears in the center.
 | --- | --- | --- |
 | ![Nord Black Moon animation](build/pixel-candidate/previews/nord.gif) | ![Starship liftoff animation](build/pixel-candidate/previews/starship.gif) | ![Miasma marsh lantern animation](build/pixel-candidate/previews/miasma.gif) |
 
+| Rose Pine · botanical dawn | Ethereal · cosmic nebula rift | Lupine · blossom branch |
+| --- | --- | --- |
+| ![Rose Pine botanical dawn animation](build/pixel-candidate/previews/rose-pine.gif) | ![Ethereal cosmic nebula animation](build/pixel-candidate/previews/ethereal.gif) | ![Lupine blossom branch animation](build/pixel-candidate/previews/lupine.gif) |
+
 | Theme | LED color | Animation |
 | --- | --- | --- |
 | Everforest | `#000f00` | Forest |
@@ -43,6 +47,9 @@ and a bold white **⇧** appears in the center.
 | Nord | `#00080f` | Black Moon |
 | Starship | `#0f0700` | Starship liftoff |
 | Miasma | `#080f00` | Marsh lantern |
+| Rose Pine | `#000f0f` | Botanical dawn |
+| Ethereal | `#06000f` | Cosmic nebula |
+| Lupine | `#00000f` | Blossom branch |
 | Matte Black | `#0f0700` | Ship at sea |
 | Kanagawa | `#0f0f00` | Great Wave |
 | Jade Horse | `#000f00` | Jade horse |
